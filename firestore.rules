@@ -1,0 +1,72 @@
+rules_version = '2';
+// (주)미래 금형관리 시스템 — Firestore 보안 규칙
+// Firebase 콘솔 → Firestore Database → 규칙 탭에 이 파일 내용을 그대로 붙여 넣고 [게시] 하세요.
+//  - 로그인 + 관리자가 '사용'으로 등록한 계정만 데이터를 읽고 쓸 수 있습니다.
+//  - 계정 추가 · 권한 변경 · 사용 중지는 관리자만 할 수 있습니다.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function profilePath() { return /databases/$(database)/documents/users/$(request.auth.uid); }
+    function isActive() { return signedIn() && exists(profilePath()) && get(profilePath()).data.active == true; }
+    function isAdmin() { return isActive() && get(profilePath()).data.role == 'admin'; }
+    function setupPath() { return /databases/$(database)/documents/meta/setup; }
+    // 최초 관리자 만들기: meta/setup 이 아직 없고, 같은 일괄 쓰기에서 내가 만드는 경우만
+    function bootstrapping() {
+      return signedIn() && !exists(setupPath()) && existsAfter(setupPath())
+        && getAfter(setupPath()).data.uid == request.auth.uid;
+    }
+
+    // 금형 · 설비 · 위치 · 이력 · 사진 정보 · 코드 (앱 데이터)
+    match /records/{id} {
+      allow read: if isActive();
+      allow create, update: if isActive()
+        && request.resource.data.keys().hasOnly(['store', 'lid', 'data', 'deleted', 'by', 'updated'])
+        && request.resource.data.store in ['molds', 'equipment', 'locations', 'events', 'photos', 'repairs', 'kv']
+        && request.resource.data.lid is string
+        && request.resource.data.deleted is bool
+        && (request.resource.data.data == null || request.resource.data.data is map)
+        && request.resource.data.by == get(profilePath()).data.username
+        && request.resource.data.updated == request.time;
+      allow delete: if false; // 삭제는 deleted=true 로 표시 (다른 기기에 삭제를 전달하기 위함)
+    }
+
+    // 사진 이미지 (열어 볼 때만 내려받음)
+    match /blobs/{id} {
+      allow read: if isActive();
+      allow create, update: if isActive()
+        && request.resource.data.b64 is string
+        && request.resource.data.b64.size() < 1000000
+        && request.resource.data.updated == request.time;
+      allow delete: if isActive();
+    }
+
+    // 사용자 프로필 (아이디 · 이름 · 권한 · 사용 여부)
+    match /users/{uid} {
+      allow read: if isActive() || (signedIn() && request.auth.uid == uid);
+      allow create: if isAdmin()
+        || (bootstrapping() && uid == request.auth.uid
+            && request.resource.data.role == 'admin' && request.resource.data.active == true);
+      // 관리자는 자기 자신의 관리자 권한 · 사용 상태를 바꿀 수 없음 (관리자 0명 방지)
+      allow update: if isAdmin()
+        && !(uid == request.auth.uid
+             && (request.resource.data.active != true || request.resource.data.role != 'admin'));
+      allow delete: if false;
+    }
+
+    // 아이디 → 로그인 계정 연결 (로그인 화면에서 아이디 하나씩 조회만 가능, 목록 조회 불가)
+    match /logins/{username} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if isAdmin() || (bootstrapping() && request.resource.data.uid == request.auth.uid);
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
+
+    // 최초 관리자 설정 여부
+    match /meta/setup {
+      allow get: if true;
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+  }
+}
