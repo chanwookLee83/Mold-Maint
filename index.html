@@ -236,6 +236,7 @@ select.ctl{padding-right:28px;appearance:none;background:#fff url("data:image/sv
 .cbx{width:16px;height:16px;accent-color:var(--accent);cursor:pointer;vertical-align:middle}
 .tfoot{display:flex;align-items:center;padding:10px 14px;color:var(--faint);font-size:12.5px;border-top:1px solid var(--line)}
 .mcards{display:none}
+.rcards{display:none}
 
 /* form */
 .fsec{margin-bottom:16px}
@@ -574,6 +575,25 @@ select.ctl{padding-right:28px;appearance:none;background:#fff url("data:image/sv
   .dl div:nth-child(-n+2){border-top:0}
   .tbl{display:none}
   .mcards{display:block}
+  .rtbl{display:none!important} .rcards{display:block}
+  .rc{display:flex;gap:10px;align-items:flex-start;padding:12px 12px 12px 14px;border-top:1px solid var(--line);cursor:pointer}
+  .rc:first-child{border-top:0}
+  .rc:active{background:var(--sunken)}
+  .rc .w{flex:1;min-width:0}
+  .rc .l1{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .rc .l1 b.mono{font-size:15px}
+  .rc .l1>span{font-size:12.5px;color:var(--muted);white-space:nowrap}
+  .rc .l2{color:var(--muted);font-size:12.5px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rc .l3{margin-top:6px;font-size:12.5px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+  .rc .l3 .i{width:13px;height:13px}
+  .rc.busy{background:#eef8f1} .rc.busy .l3{color:var(--ok);font-weight:600}
+  .rc .ra{display:flex;gap:2px;flex:none}
+  .card-h.mh{flex-wrap:wrap;padding:12px 14px;row-gap:4px}
+  .card-h.mh .act{margin-left:0;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+  .card-h.mh .act .btn{justify-content:center}
+  .mtabs{overflow-x:auto;scrollbar-width:none;margin-left:-14px;margin-right:-14px;padding:0 10px;-webkit-overflow-scrolling:touch}
+  .mtabs::-webkit-scrollbar{display:none}
+  .mtabs a{white-space:nowrap;padding:10px 12px;flex:none}
   .mc{display:flex;gap:12px;padding:13px 14px;border-top:1px solid var(--line);align-items:flex-start}
   .mc:first-child{border-top:0}
   .mc .w{flex:1;min-width:0}
@@ -644,11 +664,11 @@ select.ctl{padding-right:28px;appearance:none;background:#fff url("data:image/sv
 <div id="toast"></div>
 <div id="print-root"></div>
 
-<script src="config.js?v=23"></script>
-<script src="vendor/qrcode.js?v=23"></script>
+<script src="config.js?v=24"></script>
+<script src="vendor/qrcode.js?v=24"></script>
 <script>
 'use strict';
-const APPV = '23'; // keep in step with CACHE in sw.js
+const APPV = '24'; // keep in step with CACHE in sw.js
 const vsrc = f => `${f}?v=${APPV}`;
 /* ---------- helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -1393,19 +1413,21 @@ function viewMaster(v) {
   const tab = S.masterTab;
   const cntAt = (kind, id) => S.molds.filter(m => m.location?.kind === kind && m.location.refId === id).length;
   let body = '';
-  if (tab === 'equip') body = `<section class="card"><div class="card-h"><h3>설비</h3><span class="sub">금형이 장착되는 프레스 · 사출기 등</span><div class="act"><button class="btn sm" data-act="pl-labels" data-kind="equip" ${S.equip.length ? '' : 'disabled'}>${ic('qr')}QR 라벨</button><button class="btn sm ghost" data-act="ref-tpl" data-kind="equip">양식 받기</button><button class="btn sm" data-act="ref-xls" data-kind="equip" title="엑셀 파일을 끌어다 놓아도 됩니다">${ic('up')}엑셀 가져오기</button><button class="btn sm pri" data-act="eq-add">${ic('plus')}설비 추가</button></div></div>
-    ${S.equip.length ? `<table class="tbl" style="display:table"><thead><tr><th>설비코드</th><th>설비명</th><th>구분</th><th class="r">톤수</th><th>라인 / 위치</th><th>장착 금형</th><th></th></tr></thead><tbody>${S.equip.map(e => { const n = cntAt('equip', e.id); const ms = S.molds.filter(m => m.location?.kind === 'equip' && m.location.refId === e.id); return `<tr data-eq="${e.id}"><td class="mono mno">${esc(e.code)}</td><td>${esc(e.name)}</td><td>${esc(e.type || '')}</td><td class="r tnum">${e.tonnage ? nf(e.tonnage) + ' T' : ''}</td><td>${esc(e.line || '')}</td><td>${n ? ms.map(m => `<span class="mono">${esc(m.moldNo)}</span>`).join(', ') : '<span class="faint">-</span>'}</td><td class="r nowrap"><a class="btn ghost sm icon" href="#/equip/${e.id}" title="장착 현황 · QR" aria-label="장착 현황">${ic('qr')}</a><button class="btn ghost sm icon" data-act="eq-del" data-id="${e.id}" aria-label="삭제">${ic('trash')}</button></td></tr>`; }).join('')}</tbody></table>` : `<div class="empty"><b>등록된 설비가 없습니다</b>설비를 등록하면 금형의 장착 위치를 추적할 수 있습니다.</div>`}</section>`;
-  else if (tab === 'locs') body = `<section class="card"><div class="card-h"><h3>보관 위치</h3><span class="sub">금형 창고 랙 · 구역</span><div class="act"><button class="btn sm" data-act="pl-labels" data-kind="locs" ${S.locs.length ? '' : 'disabled'}>${ic('qr')}QR 라벨</button><button class="btn sm ghost" data-act="ref-tpl" data-kind="locs">양식 받기</button><button class="btn sm" data-act="ref-xls" data-kind="locs" title="엑셀 파일을 끌어다 놓아도 됩니다">${ic('up')}엑셀 가져오기</button><button class="btn sm pri" data-act="loc-add">${ic('plus')}위치 추가</button></div></div>
-    ${S.locs.length ? `<table class="tbl" style="display:table"><thead><tr><th>위치코드</th><th>위치명</th><th>구역</th><th>비고</th><th class="r">보관 금형</th><th></th></tr></thead><tbody>${S.locs.map(l => `<tr data-loc="${l.id}"><td class="mono mno">${esc(l.code)}</td><td>${esc(l.name)}</td><td>${esc(l.zone || '')}</td><td class="muted">${esc(l.note || '')}</td><td class="r tnum">${cntAt('store', l.id)}</td><td class="r nowrap"><a class="btn ghost sm icon" href="#/loc/${l.id}" title="보관 금형 · QR" aria-label="보관 현황">${ic('qr')}</a><button class="btn ghost sm icon" data-act="loc-del" data-id="${l.id}" aria-label="삭제">${ic('trash')}</button></td></tr>`).join('')}</tbody></table>` : `<div class="empty"><b>등록된 보관 위치가 없습니다</b>예) A-01-1 (A동 1열 1단)</div>`}</section>`;
+  if (tab === 'equip') body = `<section class="card"><div class="card-h mh"><h3>설비</h3><span class="sub">금형이 장착되는 프레스 · 사출기 등</span><div class="act"><button class="btn sm" data-act="pl-labels" data-kind="equip" ${S.equip.length ? '' : 'disabled'}>${ic('qr')}QR 라벨</button><button class="btn sm ghost" data-act="ref-tpl" data-kind="equip">양식 받기</button><button class="btn sm" data-act="ref-xls" data-kind="equip" title="엑셀 파일을 끌어다 놓아도 됩니다">${ic('up')}엑셀 가져오기</button><button class="btn sm pri" data-act="eq-add">${ic('plus')}설비 추가</button></div></div>
+    ${S.equip.length ? `<table class="tbl rtbl" style="display:table"><thead><tr><th>설비코드</th><th>설비명</th><th>구분</th><th class="r">톤수</th><th>라인 / 위치</th><th>장착 금형</th><th></th></tr></thead><tbody>${S.equip.map(e => { const n = cntAt('equip', e.id); const ms = S.molds.filter(m => m.location?.kind === 'equip' && m.location.refId === e.id); return `<tr data-eq="${e.id}"><td class="mono mno">${esc(e.code)}</td><td>${esc(e.name)}</td><td>${esc(e.type || '')}</td><td class="r tnum">${e.tonnage ? nf(e.tonnage) + ' T' : ''}</td><td>${esc(e.line || '')}</td><td>${n ? ms.map(m => `<span class="mono">${esc(m.moldNo)}</span>`).join(', ') : '<span class="faint">-</span>'}</td><td class="r nowrap"><a class="btn ghost sm icon" href="#/equip/${e.id}" title="장착 현황 · QR" aria-label="장착 현황">${ic('qr')}</a><button class="btn ghost sm icon" data-act="eq-del" data-id="${e.id}" aria-label="삭제">${ic('trash')}</button></td></tr>`; }).join('')}</tbody></table>
+    <div class="rcards">${S.equip.map(e => { const ms = S.molds.filter(m => m.location?.kind === 'equip' && m.location.refId === e.id); return `<div class="rc ${ms.length ? 'busy' : ''}" data-eq="${e.id}"><div class="w"><div class="l1"><b class="mono">${esc(e.code)}</b>${e.tonnage ? `<span class="tnum">${nf(e.tonnage)} T</span>` : ''}</div><div class="l2">${esc([e.name, e.type, e.line].filter(Boolean).join(' · ')) || '<span class="faint">설비명 없음</span>'}</div><div class="l3">${ms.length ? `${ic('wrench')}장착 ${ms.map(m => `<span class="mono">${esc(m.moldNo)}</span>`).join(', ')}` : '<span class="faint">장착된 금형 없음</span>'}</div></div><div class="ra"><a class="btn ghost sm icon" href="#/equip/${e.id}" aria-label="장착 현황 · QR">${ic('qr')}</a><button class="btn ghost sm icon" data-act="eq-del" data-id="${e.id}" aria-label="삭제">${ic('trash')}</button></div></div>`; }).join('')}</div>` : `<div class="empty"><b>등록된 설비가 없습니다</b>설비를 등록하면 금형의 장착 위치를 추적할 수 있습니다.</div>`}</section>`;
+  else if (tab === 'locs') body = `<section class="card"><div class="card-h mh"><h3>보관 위치</h3><span class="sub">금형 창고 랙 · 구역</span><div class="act"><button class="btn sm" data-act="pl-labels" data-kind="locs" ${S.locs.length ? '' : 'disabled'}>${ic('qr')}QR 라벨</button><button class="btn sm ghost" data-act="ref-tpl" data-kind="locs">양식 받기</button><button class="btn sm" data-act="ref-xls" data-kind="locs" title="엑셀 파일을 끌어다 놓아도 됩니다">${ic('up')}엑셀 가져오기</button><button class="btn sm pri" data-act="loc-add">${ic('plus')}위치 추가</button></div></div>
+    ${S.locs.length ? `<table class="tbl rtbl" style="display:table"><thead><tr><th>위치코드</th><th>위치명</th><th>구역</th><th>비고</th><th class="r">보관 금형</th><th></th></tr></thead><tbody>${S.locs.map(l => `<tr data-loc="${l.id}"><td class="mono mno">${esc(l.code)}</td><td>${esc(l.name)}</td><td>${esc(l.zone || '')}</td><td class="muted">${esc(l.note || '')}</td><td class="r tnum">${cntAt('store', l.id)}</td><td class="r nowrap"><a class="btn ghost sm icon" href="#/loc/${l.id}" title="보관 금형 · QR" aria-label="보관 현황">${ic('qr')}</a><button class="btn ghost sm icon" data-act="loc-del" data-id="${l.id}" aria-label="삭제">${ic('trash')}</button></td></tr>`).join('')}</tbody></table>
+    <div class="rcards">${S.locs.map(l => { const n = cntAt('store', l.id); return `<div class="rc" data-loc="${l.id}"><div class="w"><div class="l1"><b class="mono">${esc(l.code)}</b><span class="${n ? '' : 'faint'}">보관 <b class="tnum">${n}</b>개</span></div><div class="l2">${esc([l.name, l.zone].filter(Boolean).join(' · ')) || '<span class="faint">위치명 없음</span>'}</div>${l.note ? `<div class="l3 muted">${esc(l.note)}</div>` : ''}</div><div class="ra"><a class="btn ghost sm icon" href="#/loc/${l.id}" aria-label="보관 금형 · QR">${ic('qr')}</a><button class="btn ghost sm icon" data-act="loc-del" data-id="${l.id}" aria-label="삭제">${ic('trash')}</button></div></div>`; }).join('')}</div>` : `<div class="empty"><b>등록된 보관 위치가 없습니다</b>예) A-01-1 (A동 1열 1단)</div>`}</section>`;
   else if (tab === 'rcodes') body = `<div class="codes">${RCAT.map(([cat, l]) => `<section class="card"><div class="card-h"><h3>${l}</h3><span class="sub">${S.rcodes[cat].length}개</span></div><div class="card-b">
       <ul class="rclist">${S.rcodes[cat].map(([c, x], i) => `<li><b class="mono">${esc(c)}</b><span>${esc(x)}</span><button data-act="rc-del" data-cat="${cat}" data-i="${i}" aria-label="삭제">${ic('x')}</button></li>`).join('') || '<li class="faint">코드 없음</li>'}</ul>
       <form class="addrow" data-rcode="${cat}"><input class="ctl" name="c" placeholder="코드" style="flex:0 0 70px"><input class="ctl" name="l" placeholder="내용 (같은 코드면 내용 변경)"><button class="btn">저장</button></form></div></section>`).join('')}</div>`;
   else body = `<div class="codes">${CODE_DEF.map(([k, l]) => `<section class="card"><div class="card-h"><h3>${l}</h3><span class="sub">${S.codes[k].length}개</span></div><div class="card-b"><div class="chips">${S.codes[k].map((x, i) => `<span class="chip">${esc(x)}<button data-act="code-del" data-k="${k}" data-i="${i}" aria-label="삭제">${ic('x')}</button></span>`).join('') || '<span class="faint">항목 없음</span>'}</div><form class="addrow" data-code="${k}"><input class="ctl" placeholder="${l} 추가"><button class="btn">추가</button></form></div></section>`).join('')}</div>`;
   v.innerHTML = `<div class="pagehead"><div class="tt"><h2>기준정보</h2><p>설비, 보관 위치, 분류 코드, 수리 기록부 코드표를 관리합니다.</p></div></div>
-    <div class="tabs">${[['equip', `설비 (${S.equip.length})`], ['locs', `보관 위치 (${S.locs.length})`], ['codes', '분류 코드'], ['rcodes', '수리 코드']].map(([k, l]) => `<a data-tab="${k}" class="${tab === k ? 'on' : ''}">${l}</a>`).join('')}</div>${body}`;
+    <div class="tabs mtabs">${[['equip', `설비 (${S.equip.length})`], ['locs', `보관 위치 (${S.locs.length})`], ['codes', '분류 코드'], ['rcodes', '수리 코드']].map(([k, l]) => `<a data-tab="${k}" class="${tab === k ? 'on' : ''}">${l}</a>`).join('')}</div>${body}`;
   v.querySelectorAll('[data-tab]').forEach(a => a.onclick = () => { S.masterTab = a.dataset.tab; viewMaster(v); });
-  v.querySelectorAll('tr[data-eq]').forEach(r => r.onclick = e => { if (!e.target.closest('button,a')) refDlg('equip', eqById(r.dataset.eq)); });
-  v.querySelectorAll('tr[data-loc]').forEach(r => r.onclick = e => { if (!e.target.closest('button,a')) refDlg('locs', locById(r.dataset.loc)); });
+  v.querySelectorAll('tr[data-eq],.rc[data-eq]').forEach(r => r.onclick = e => { if (!e.target.closest('button,a')) refDlg('equip', eqById(r.dataset.eq)); });
+  v.querySelectorAll('tr[data-loc],.rc[data-loc]').forEach(r => r.onclick = e => { if (!e.target.closest('button,a')) refDlg('locs', locById(r.dataset.loc)); });
   v.querySelectorAll('form[data-rcode]').forEach(f => f.onsubmit = async e => {
     e.preventDefault(); const cat = f.dataset.rcode, c = f.c.value.trim(), l = f.l.value.trim(); if (!c || !l) return toast('코드와 내용을 입력하세요', true);
     const code = /^\d$/.test(c) ? '0' + c : c, list = S.rcodes[cat], i = list.findIndex(x => x[0] === code);
