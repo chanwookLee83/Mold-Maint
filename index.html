@@ -163,7 +163,11 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stro
 .eq-m a:hover .mono{color:var(--accent);text-decoration:underline}
 .eq-m .mono{font-weight:650;font-size:12.5px}
 .eq-m .nm{color:var(--muted);font-size:12px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.eq.busy{border-color:#b8dcc8;background:linear-gradient(#f5fbf8,#fff 40px)}
+.eq.busy{border-color:#9fd3b5;background:#e8f6ee}
+.eq.busy .eq-h b{color:var(--ok)}
+.eq.busy .eq-m{border-top-color:#b5dcc5}
+.eq.busy .eq-m .mono{color:#0f5c37}
+.eq.busy:hover{border-color:#6fbf92}
 .eq-dot{width:7px;height:7px;border-radius:50%;background:#c7cdd3;display:inline-block;transform:translateY(-1px)}
 .eq.busy .eq-dot{background:var(--ok)}
 .alist{list-style:none;margin:0;padding:0}
@@ -604,11 +608,11 @@ select.ctl{padding-right:28px;appearance:none;background:#fff url("data:image/sv
 <div id="toast"></div>
 <div id="print-root"></div>
 
-<script src="config.js?v=18"></script>
-<script src="vendor/qrcode.js?v=18"></script>
+<script src="config.js?v=19"></script>
+<script src="vendor/qrcode.js?v=19"></script>
 <script>
 'use strict';
-const APPV = '18'; // keep in step with CACHE in sw.js
+const APPV = '19'; // keep in step with CACHE in sw.js
 const vsrc = f => `${f}?v=${APPV}`;
 /* ---------- helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
