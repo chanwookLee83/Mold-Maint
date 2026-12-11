@@ -1,5 +1,5 @@
 /* (주)미래 금형관리 시스템 PWA Service Worker */
-const CACHE = 'mold-tracker-v7';
+const CACHE = 'mold-tracker-v8';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './config.js', './icon.svg', './icon-192.png', './icon-512.png', './logo.png', './vendor/qrcode.js', './vendor/jsQR.js', './vendor/xlsx.full.min.js', './vendor/firebase.js'];
 
 self.addEventListener('install', e => {
