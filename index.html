@@ -8,8 +8,11 @@
 <title>(주)미래 금형관리 시스템</title>
 <meta name="apple-mobile-web-app-title" content="미래 금형관리">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <style>
 :root{
   --bg:#f3f4f6; --surface:#fff; --sunken:#f8f9fa; --line:#e4e7eb; --line2:#d2d7dd;
@@ -300,7 +303,7 @@ select.ctl{padding-right:28px;appearance:none;background:#fff url("data:image/sv
 #print-root{display:none}
 
 /* modal */
-.mback{position:fixed;inset:0;background:rgba(15,22,30,.5);display:flex;align-items:center;justify-content:center;padding:20px;z-index:100;animation:fd .14s ease}
+.mback{position:fixed;inset:0;background:rgba(15,22,30,.5);display:flex;align-items:center;justify-content:center;padding:20px;z-index:250;animation:fd .14s ease}
 .mdl{background:#fff;border-radius:10px;box-shadow:var(--sh2);width:100%;max-width:520px;max-height:calc(100vh - 40px);display:flex;flex-direction:column;animation:up .16s ease}
 .mdl.wide{max-width:760px}
 /* sync / login */
@@ -345,6 +348,68 @@ select.ctl{padding-right:28px;appearance:none;background:#fff url("data:image/sv
 .rmini .h{display:flex;gap:8px;align-items:center}
 .rmini .h time{margin-left:auto;color:var(--faint);font-size:12px}
 .rmini .d{color:var(--muted);font-size:12.5px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* inline suggestions */
+.sugwrap{position:relative;flex:1;min-width:0}
+.sugwrap>input{width:100%}
+.sug{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:60;background:#fff;border:1px solid var(--line2);border-radius:8px;box-shadow:0 8px 24px rgba(18,28,39,.16);max-height:300px;overflow:auto;padding:4px}
+.sug button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;text-align:left;border:0;background:transparent;padding:8px 10px;border-radius:6px;cursor:pointer;font:inherit}
+.sug button b{font-size:14px}
+.sug button span{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.sug button:hover,.sug button.on{background:var(--accent-l)}
+/* requests */
+.nav a,.tabbar a{position:relative}
+.nbadge{margin-left:auto;min-width:19px;height:19px;padding:0 6px;border-radius:10px;background:#6b7886;color:#fff;font-size:11px;font-style:normal;font-weight:700;display:inline-grid;place-items:center}
+.nbadge.hot{background:#e5534b}
+.tabbar .nbadge{position:absolute;top:0;left:calc(50% + 4px);margin:0;height:16px;min-width:16px;font-size:10px;padding:0 4px}
+.top-set{display:none}
+.urg-normal{background:var(--slate-l);color:var(--slate)} .urg-urgent{background:var(--warn-l);color:var(--warn)} .urg-stop{background:var(--danger);color:#fff}
+.rq-open{} .badge.rq-open{background:var(--accent-l);color:var(--accent)} .badge.rq-accepted{background:var(--warn-l);color:var(--warn)} .badge.rq-done{background:var(--ok-l);color:var(--ok)} .badge.rq-rejected,.badge.rq-canceled{background:var(--slate-l);color:var(--slate)}
+.rqlist{display:flex;flex-direction:column;gap:10px}
+.card.rq{padding:14px 16px;cursor:pointer;border-left:4px solid var(--line2)}
+.card.rq.urgc-urgent{border-left-color:#e0a030} .card.rq.urgc-stop{border-left-color:#e5534b}
+.card.rq.rq-done,.card.rq.rq-rejected,.card.rq.rq-canceled{opacity:.75;border-left-color:var(--line2)}
+.rq-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rq-h .rq-nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.rq-h time{color:var(--faint);font-size:12px;white-space:nowrap}
+.rq-b{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rq-b .tag .i{width:12px;height:12px;vertical-align:-2px}
+.rq-d{flex-basis:100%;font-size:13.5px;margin-top:2px}
+.rq-f{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap;font-size:12.5px}
+.rq-f .act{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.rqnote{background:var(--accent-l)} .rqnote.urgc-urgent{background:var(--warn-l);color:var(--warn);border-color:#f0d9b0} .rqnote.urgc-stop{background:var(--danger-l);color:var(--danger);border-color:#efc2bd}
+.rqnote>span{flex:1}
+.seg.urg input:checked+span{background:var(--side)}
+.seg.urg label:nth-child(2) input:checked+span{background:#c27c0e} .seg.urg label:nth-child(3) input:checked+span{background:#d0402f}
+.rqsteps{list-style:none;margin:0;padding:6px 18px 12px}
+.rqsteps li{display:grid;grid-template-columns:110px 1fr;gap:2px 10px;padding:9px 0 9px 18px;position:relative;color:var(--faint);font-size:13px}
+.rqsteps li::before{content:'';position:absolute;left:0;top:14px;width:9px;height:9px;border-radius:50%;border:2px solid var(--line2);background:#fff}
+.rqsteps li.on{color:var(--text)} .rqsteps li.on::before{border-color:var(--accent);background:var(--accent)}
+.rqsteps li time{grid-column:2;font-size:12px;color:var(--faint)}
+.tl li.ev-request::before{border-color:#e0a030}
+@media (max-width:820px){ .top-set{display:inline-flex} .rq-f .act{margin-left:0;width:100%} .rq-f .act .btn{flex:1} .dhead .act{flex-wrap:wrap} }
+/* install */
+.inst-top-btn{display:none}
+.inst-top-btn:not([hidden]){display:inline-flex}
+.inst-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.inst-top #instState{flex:1}
+.inst-go{height:42px;font-size:14px}
+.inst-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:14px}
+.inst-qr{display:flex;gap:16px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:16px}
+.inst-qr .qr{width:150px;flex:none;border:1px solid var(--line);border-radius:8px;padding:6px;background:#fff}
+.inst-qr .qr svg{display:block;width:100%;height:auto}
+.inst-qr p{margin:6px 0 10px;font-size:13px}
+.inst-url{font-size:12px;word-break:break-all;background:var(--sunken);border-radius:6px;padding:6px 8px;margin-bottom:8px}
+.inst-how{border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:13px}
+.inst-how.mine{border-color:var(--accent);background:var(--accent-l)}
+.inst-how h4{margin:0 0 8px;font-size:14px}
+.inst-how ol{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px}
+.inst-how .i{width:15px;height:15px;vertical-align:-3px}
+.inst-note{font-size:12.5px;margin:14px 0 0}
+.inst-grid.phone{grid-template-columns:minmax(0,1fr)}
+.inst-grid.phone .inst-how.mine{order:-1}
+.login-inst{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;color:var(--accent);cursor:pointer;border-top:1px solid var(--line);padding-top:12px;margin-top:2px}
+.login-inst .i{width:16px;height:16px}
+@media (max-width:820px){ .inst-grid{grid-template-columns:minmax(0,1fr)} .inst-qr{flex-direction:column;align-items:center;text-align:center} .inst-qr .row{justify-content:center} .inst-top-btn:not([hidden]){height:30px;padding:0 9px;font-size:12px} .inst-top-btn span{display:inline} }
 /* excel import */
 .mdl.imp{max-width:1000px}
 .imp-top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:11px 14px;background:var(--sunken);border:1px solid var(--line);border-radius:8px;font-size:13px}
@@ -403,7 +468,7 @@ select.ctl{padding-right:28px;appearance:none;background:#fff url("data:image/sv
 .pick label:hover{background:var(--sunken)}
 .pick .w{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:300;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
 .tst{background:#18222d;color:#fff;padding:10px 16px;border-radius:8px;box-shadow:var(--sh2);font-size:13.5px;animation:up .18s ease;max-width:90vw}
 .tst.err{background:var(--danger)}
 
@@ -499,7 +564,9 @@ select.ctl{padding-right:28px;appearance:none;background:#fff url("data:image/sv
         <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input id="gq" placeholder="금형번호 · 품번 · 금형명 검색 / 스캐너 입력">
       </form>
+      <button class="btn sm inst-top-btn" id="installBtn" type="button" data-install-btn hidden></button>
       <a class="topsync" id="syncDot" href="#/settings" hidden></a>
+      <a class="btn ghost sm icon top-set" id="setBtn" href="#/settings" aria-label="설정"></a>
       <button class="btn dark" id="scanBtn" type="button"></button>
     </header>
     <main id="view"></main>
@@ -547,6 +614,7 @@ const IC = {
   img: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>',
   move: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
+  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
   wrench: '<path d="M14.7 6.3a4 4 0 0 0 5 5L22 13.6 13.6 22l-2.3-2.3a4 4 0 0 0-5-5L2 10.4 10.4 2l2.3 2.3a4 4 0 0 0 2 2z"/>',
   file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',
   press: '<rect x="4" y="3" width="16" height="4" rx="1"/><path d="M8 7v6M16 7v6"/><rect x="5" y="13" width="14" height="3" rx=".5"/><path d="M3 21h18M6 16v5M18 16v5"/>',
@@ -628,7 +696,7 @@ const DB = {
   db: null,
   open() {
     return new Promise((res, rej) => {
-      const r = indexedDB.open('mold-tracker', 3);
+      const r = indexedDB.open('mold-tracker', 4);
       r.onupgradeneeded = () => {
         const d = r.result, has = n => d.objectStoreNames.contains(n);
         if (!has('molds')) {
@@ -642,6 +710,7 @@ const DB = {
         }
         if (!has('outbox')) d.createObjectStore('outbox', { keyPath: 'k' }); // changes waiting to be sent to the server
         if (!has('pbmap')) d.createObjectStore('pbmap');                       // "store:id" → server record id
+        if (!has('requests')) { const rq = d.createObjectStore('requests', { keyPath: 'id' }); rq.createIndex('moldId', 'moldId'); rq.createIndex('status', 'status'); }
         if (!has('repairs')) { const rp = d.createObjectStore('repairs', { keyPath: 'id' }); rp.createIndex('moldId', 'moldId'); rp.createIndex('date', 'date'); }
       };
       r.onsuccess = () => { this.db = r.result; res(); };
@@ -694,7 +763,7 @@ const DB = {
 /* ---------- state ---------- */
 const S = {
   molds: [], equip: [], locs: [], codes: {}, settings: { company: '', user: '' },
-  repairs: [], rcodes: {}, rq: { period: 'year', text: '', reason: '', worker: '', kind: '', mold: '' },
+  repairs: [], requests: [], rcodes: {}, rq: { period: 'year', text: '', reason: '', worker: '', kind: '', mold: '' },
   sel: new Set(),
   q: { text: '', status: '', type: '', customer: '', loc: '', sort: 'no' },
   label: { ids: [], size: 'M', start: 1, copies: 1, fields: ['company', 'name', 'partNo', 'carModel'], cut: true },
@@ -709,7 +778,7 @@ const sortNo = (a, b) => String(a.moldNo).localeCompare(String(b.moldNo), 'ko', 
 const sortCode = (a, b) => String(a.code).localeCompare(String(b.code), 'ko', { numeric: true });
 
 async function loadAll() {
-  [S.molds, S.equip, S.locs, S.repairs] = await Promise.all([DB.all('molds'), DB.all('equipment'), DB.all('locations'), DB.all('repairs')]);
+  [S.molds, S.equip, S.locs, S.repairs, S.requests] = await Promise.all([DB.all('molds'), DB.all('equipment'), DB.all('locations'), DB.all('repairs'), DB.all('requests')]);
   const rc = await DB.get('kv', 'repairCodes');
   S.rcodes = Object.fromEntries(RCAT.map(([k]) => [k, Array.isArray(rc?.[k]) ? rc[k] : RCODES_DEF[k].map(x => x.slice())]));
   S.equip.sort(sortCode); S.locs.sort(sortCode);
@@ -814,17 +883,19 @@ const objUrl = blob => { const u = URL.createObjectURL(blob); S.urls.push(u); re
 
 /* ---------- shell / router ---------- */
 const NAV = [
-  ['#/', 'dash', '현황'], ['#/molds', 'molds', '금형 목록'], ['#/repairs', 'wrench', '수리 기록부'], ['#/labels', 'qr', 'QR 라벨 출력'],
-  [null, null, '관리'], ['#/master', 'master', '기준정보'], ['#/settings', 'set', '설정 · 백업'],
+  ['#/', 'dash', '현황'], ['#/molds', 'molds', '금형 목록'], ['#/requests', 'bell', '정비 요청'], ['#/repairs', 'wrench', '수리 기록부'], ['#/labels', 'qr', 'QR 라벨 출력'],
+  [null, null, '관리'], ['#/master', 'master', '기준정보'], ['#/settings', 'set', '설정 · 백업'], ['#/install', 'down', '휴대폰 앱 설치'],
 ];
 function renderShell() {
   const nav = Sync.isAdmin() ? [...NAV, ['#/users', 'user', '사용자 관리']] : NAV;
   $('#nav').innerHTML = `<div class="nav-cap">MOLD</div>` + nav.map(([h, i, l]) => h ? `<a href="${h}" data-nav="${h}">${ic(i)}<span>${l}</span></a>` : `<div class="nav-cap">${l}</div>`).join('');
   $('#tabbar').innerHTML = [['#/', 'dash', '현황'], ['#/molds', 'molds', '금형']].map(([h, i, l]) => `<a href="${h}" data-nav="${h}">${ic(i)}<span>${l}</span></a>`).join('')
     + `<a class="scan" href="javascript:void 0" data-scan><div class="sc">${ic('scan')}</div><span>스캔</span></a>`
-    + [['#/repairs', 'wrench', '수리'], ['#/settings', 'set', '설정']].map(([h, i, l]) => `<a href="${h}" data-nav="${h}">${ic(i)}<span>${l}</span></a>`).join('');
+    + [['#/requests', 'bell', '요청'], ['#/repairs', 'wrench', '수리']].map(([h, i, l]) => `<a href="${h}" data-nav="${h}">${ic(i)}<span>${l}</span></a>`).join('');
   $('#scanBtn').innerHTML = `${ic('scan')}<span>QR 스캔</span>`;
-  updateFoot();
+  $('#installBtn').innerHTML = `${ic('down')}<span>앱 설치</span>`; refreshInstallUI();
+  $('#setBtn').innerHTML = ic('set');
+  updateFoot(); updateBadges();
 }
 function updateFoot() {
   const f = $('#sideFoot'); if (!f) return;
@@ -843,16 +914,21 @@ function parseHash() {
 async function route() {
   revokeUrls();
   const { parts, params } = parseHash();
-  const v = $('#view'); const [a, b, c] = parts;
+  const v = $('#view'); v.onclick = null; const [a, b, c] = parts;
   try {
     if (!a) return await viewDash(v);
     if (a === 'molds') return viewList(v);
     if (a === 'mold' && b === 'new') return await viewForm(v, null, params);
     if (a === 'mold' && b && c === 'edit') { const m = moldById(b); return m ? await viewForm(v, m) : go('#/molds'); }
     if (a === 'mold' && b) return await viewDetail(v, moldById(b));
+    if (a === 'requests') return viewRequests(v);
+    if (a === 'request' && b === 'new') return await viewRequestForm(v, params);
+    if (a === 'request' && b) return await viewRequest(v, S.requests.find(x => x.id === b));
     if (a === 'repairs') return viewRepairs(v, params);
     if (a === 'repair' && b === 'new') return await viewRepairForm(v, null, params);
     if (a === 'repair' && b) { const r = S.repairs.find(x => x.id === b); return r ? await viewRepairForm(v, r, params) : go('#/repairs'); }
+    if (a === 'install') return viewInstall(v);
+    if (a === 'scan') { await viewDash(v); setTimeout(() => Scanner.open(), 250); return; }
     if (a === 'master') return viewMaster(v);
     if (a === 'labels') return viewLabels(v);
     if (a === 'settings') return await viewSettings(v);
@@ -896,6 +972,8 @@ async function viewDash(v) {
       </section>
     </div>
     <div class="dcol">
+      <section class="card"><div class="card-h"><h3>정비 요청 대기</h3><span class="sub">${S.requests.filter(reqActive).length}건</span><div class="act"><a class="btn sm" href="#/requests">전체 보기</a></div></div>
+        ${S.requests.some(reqActive) ? `<ul class="rmini">${S.requests.filter(reqActive).sort((a, b) => (URG.findIndex(u => u.k === b.urgency) - URG.findIndex(u => u.k === a.urgency)) || a.at - b.at).slice(0, 6).map(r => `<li data-reqlink="${r.id}"><div class="h">${urgBadge(r.urgency)}<span class="mono" style="font-weight:650">${esc(r.moldNo)}</span>${rqBadge(r.status)}<time>${ago(r.at)}</time></div><div class="d">${esc([r.requester, rcodeTxt('dtype', r.dtype, true), r.desc].filter(Boolean).join(' · '))}</div></li>`).join('')}</ul>` : '<div class="empty" style="padding:22px">대기 중인 요청이 없습니다.</div>'}</section>
       <section class="card"><div class="card-h"><h3>최근 수리 기록</h3><div class="act"><a class="btn sm" href="#/repairs">수리 기록부</a></div></div>
         ${S.repairs.length ? `<ul class="rmini">${[...S.repairs].sort(byRepairDesc).slice(0, 6).map(r => `<li data-rid="${r.id}"><div class="h"><span class="mono" style="font-weight:650">${esc(r.moldNo)}</span>${r.isPM ? '<span class="tag pm">PM</span>' : ''}<span class="faint">${esc(r.worker || '')}</span><time>${esc(r.date)}</time></div><div class="d">${esc(repairSummary(r))}</div></li>`).join('')}</ul>` : '<div class="empty" style="padding:26px">수리 기록이 없습니다.</div>'}</section>
       <section class="card"><div class="card-h"><h3>PM 도래 금형 (${pmDue.length})</h3><span class="sub">PM 주기 대비</span></div>${alertList(pmDue, 'pm', 'PM 도래 금형이 없습니다.')}</section>
@@ -905,7 +983,7 @@ async function viewDash(v) {
   </div>
   ${!S.molds.length ? `<div class="card empty" style="margin-top:18px"><b>등록된 금형이 없습니다</b><p style="margin:6px 0 14px">금형 기본정보를 등록하고 QR 라벨을 출력해 부착하세요.</p><a class="btn pri" href="#/mold/new">${ic('plus')}금형 등록</a></div>` : ''}`;
 }
-const EVL = { create: '신규 등록', update: '정보 수정', move: '위치 이동', status: '상태 변경', photo: '사진', label: 'QR 라벨 발행', repair: '수리 · 정비' };
+const EVL = { create: '신규 등록', update: '정보 수정', move: '위치 이동', status: '상태 변경', photo: '사진', label: 'QR 라벨 발행', repair: '수리 · 정비', request: '정비 요청' };
 const evLabel = t => EVL[t] || t;
 
 /* ---------- list ---------- */
@@ -1137,8 +1215,9 @@ async function viewDetail(v, m) {
   <div class="dhead">
     <div class="tt"><div class="no mono">${esc(m.moldNo)}</div><div class="nm">${esc(m.name)}</div>
       <div class="bd">${stBadge(m.status)}${m.type ? `<span class="badge plain">${esc(m.type)}</span>` : ''}${m.customer ? `<span class="badge plain">${esc(m.customer)}</span>` : ''}${m.carModel ? `<span class="badge plain">${esc(m.carModel)}</span>` : ''}</div></div>
-    <div class="act"><a class="btn pri" href="#/repair/new?mold=${m.id}&from=mold">${ic('wrench')}수리 등록</a><button class="btn" data-act="move" data-id="${m.id}">${ic('move')}위치 변경</button><a class="btn" href="#/mold/${m.id}/edit">${ic('edit')}수정</a><button class="btn danger icon" data-act="del" data-id="${m.id}" title="삭제" aria-label="삭제">${ic('trash')}</button></div>
+    <div class="act"><a class="btn pri" href="#/request/new?mold=${m.id}">${ic('bell')}정비 요청</a><a class="btn" href="#/repair/new?mold=${m.id}&from=mold">${ic('wrench')}수리 등록</a><button class="btn" data-act="move" data-id="${m.id}">${ic('move')}위치 변경</button><a class="btn" href="#/mold/${m.id}/edit">${ic('edit')}수정</a><button class="btn danger icon" data-act="del" data-id="${m.id}" title="삭제" aria-label="삭제">${ic('trash')}</button></div>
   </div>
+  ${reqOpenOf(m.id).map(r => `<div class="lbl-note rqnote urgc-${r.urgency}">${ic('bell')}<span><b>${RQS[r.status]}</b> · ${urgL(r.urgency)} — ${esc([rcodeTxt('dtype', r.dtype, true), r.desc].filter(Boolean).join(' · ') || '정비 요청')} <span class="faint">(${esc(r.requester || '')} · ${ago(r.at)})</span></span><a class="btn sm" href="#/request/${r.id}">요청 보기</a></div>`).join('')}
   <div class="dlay">
     <div class="dcol">
       ${sec.map(x => `<section class="card"><div class="card-h"><h3>${x.t}</h3></div><dl class="dl">${x.f.filter(f => f.k !== 'status').map(f => { const val = fmtVal(f, m); return `<div><dt>${f.l}</dt><dd class="${val ? '' : 'none'} ${f.k === 'moldNo' ? 'mono' : ''}">${val ? esc(val) : '-'}</dd></div>`; }).join('')}</dl></section>`).join('')}
@@ -1224,9 +1303,9 @@ function viewMaster(v) {
   const tab = S.masterTab;
   const cntAt = (kind, id) => S.molds.filter(m => m.location?.kind === kind && m.location.refId === id).length;
   let body = '';
-  if (tab === 'equip') body = `<section class="card"><div class="card-h"><h3>설비</h3><span class="sub">금형이 장착되는 프레스 · 사출기 등</span><div class="act"><button class="btn sm pri" data-act="eq-add">${ic('plus')}설비 추가</button></div></div>
+  if (tab === 'equip') body = `<section class="card"><div class="card-h"><h3>설비</h3><span class="sub">금형이 장착되는 프레스 · 사출기 등</span><div class="act"><button class="btn sm ghost" data-act="ref-tpl" data-kind="equip">양식 받기</button><button class="btn sm" data-act="ref-xls" data-kind="equip" title="엑셀 파일을 끌어다 놓아도 됩니다">${ic('up')}엑셀 가져오기</button><button class="btn sm pri" data-act="eq-add">${ic('plus')}설비 추가</button></div></div>
     ${S.equip.length ? `<table class="tbl" style="display:table"><thead><tr><th>설비코드</th><th>설비명</th><th>구분</th><th class="r">톤수</th><th>라인 / 위치</th><th>장착 금형</th><th></th></tr></thead><tbody>${S.equip.map(e => { const n = cntAt('equip', e.id); const ms = S.molds.filter(m => m.location?.kind === 'equip' && m.location.refId === e.id); return `<tr data-eq="${e.id}"><td class="mono mno">${esc(e.code)}</td><td>${esc(e.name)}</td><td>${esc(e.type || '')}</td><td class="r tnum">${e.tonnage ? nf(e.tonnage) + ' T' : ''}</td><td>${esc(e.line || '')}</td><td>${n ? ms.map(m => `<span class="mono">${esc(m.moldNo)}</span>`).join(', ') : '<span class="faint">-</span>'}</td><td class="r"><button class="btn ghost sm icon" data-act="eq-del" data-id="${e.id}" aria-label="삭제">${ic('trash')}</button></td></tr>`; }).join('')}</tbody></table>` : `<div class="empty"><b>등록된 설비가 없습니다</b>설비를 등록하면 금형의 장착 위치를 추적할 수 있습니다.</div>`}</section>`;
-  else if (tab === 'locs') body = `<section class="card"><div class="card-h"><h3>보관 위치</h3><span class="sub">금형 창고 랙 · 구역</span><div class="act"><button class="btn sm pri" data-act="loc-add">${ic('plus')}위치 추가</button></div></div>
+  else if (tab === 'locs') body = `<section class="card"><div class="card-h"><h3>보관 위치</h3><span class="sub">금형 창고 랙 · 구역</span><div class="act"><button class="btn sm ghost" data-act="ref-tpl" data-kind="locs">양식 받기</button><button class="btn sm" data-act="ref-xls" data-kind="locs" title="엑셀 파일을 끌어다 놓아도 됩니다">${ic('up')}엑셀 가져오기</button><button class="btn sm pri" data-act="loc-add">${ic('plus')}위치 추가</button></div></div>
     ${S.locs.length ? `<table class="tbl" style="display:table"><thead><tr><th>위치코드</th><th>위치명</th><th>구역</th><th>비고</th><th class="r">보관 금형</th><th></th></tr></thead><tbody>${S.locs.map(l => `<tr data-loc="${l.id}"><td class="mono mno">${esc(l.code)}</td><td>${esc(l.name)}</td><td>${esc(l.zone || '')}</td><td class="muted">${esc(l.note || '')}</td><td class="r tnum">${cntAt('store', l.id)}</td><td class="r"><button class="btn ghost sm icon" data-act="loc-del" data-id="${l.id}" aria-label="삭제">${ic('trash')}</button></td></tr>`).join('')}</tbody></table>` : `<div class="empty"><b>등록된 보관 위치가 없습니다</b>예) A-01-1 (A동 1열 1단)</div>`}</section>`;
   else if (tab === 'rcodes') body = `<div class="codes">${RCAT.map(([cat, l]) => `<section class="card"><div class="card-h"><h3>${l}</h3><span class="sub">${S.rcodes[cat].length}개</span></div><div class="card-b">
       <ul class="rclist">${S.rcodes[cat].map(([c, x], i) => `<li><b class="mono">${esc(c)}</b><span>${esc(x)}</span><button data-act="rc-del" data-cat="${cat}" data-i="${i}" aria-label="삭제">${ic('x')}</button></li>`).join('') || '<li class="faint">코드 없음</li>'}</ul>
@@ -1756,7 +1835,7 @@ async function openImport(file) {
 }
 /* drop an Excel file anywhere on the mold list / new-mold page */
 (() => {
-  const ok = e => { const p = parseHash().parts; return [...(e.dataTransfer?.types || [])].includes('Files') && (p[0] === 'molds' || p[0] === 'repairs' || (p[0] === 'mold' && p[1] === 'new')) && !$('#modal-root').children.length; };
+  const ok = e => { const p = parseHash().parts; return [...(e.dataTransfer?.types || [])].includes('Files') && (p[0] === 'molds' || p[0] === 'repairs' || (p[0] === 'master' && (S.masterTab === 'equip' || S.masterTab === 'locs')) || (p[0] === 'mold' && p[1] === 'new')) && !$('#modal-root').children.length; };
   let depth = 0;
   document.addEventListener('dragenter', e => { if (!ok(e)) return; depth++; document.body.classList.add('dropping'); });
   document.addEventListener('dragleave', () => { if (--depth <= 0) { depth = 0; document.body.classList.remove('dropping'); } });
@@ -1765,7 +1844,8 @@ async function openImport(file) {
     depth = 0; document.body.classList.remove('dropping'); if (!ok(e)) return; e.preventDefault();
     const f = e.dataTransfer.files[0]; if (!f) return;
     if (!/\.(xlsx|xlsm|xls|xlsb|csv)$/i.test(f.name)) return toast('엑셀(.xlsx, .xls) 또는 CSV 파일만 가져올 수 있습니다', true);
-    if (parseHash().parts[0] === 'repairs') openRepairImport(f); else openImport(f);
+    const pp = parseHash().parts[0];
+    if (pp === 'repairs') openRepairImport(f); else if (pp === 'master') openRefImport(S.masterTab, f); else openImport(f);
   });
 })();
 
@@ -1783,6 +1863,9 @@ async function viewSettings(v) {
       <div class="kvrow"><div class="w"><b>지금 동기화</b><small>${Sync.err ? '<span style="color:var(--danger)">' + esc(Sync.err) + '</span>' : '변경 내용은 자동으로 주고받습니다. 화면이 최신이 아닐 때 눌러 주세요.'}</small></div><button class="btn" data-act="sync-now">동기화</button></div>
       ${Sync.isAdmin() ? `<div class="kvrow"><div class="w"><b>사용자 관리</b><small>직원 계정 추가 · 사용 중지 · 비밀번호 초기화</small></div><a class="btn" href="#/users">${ic('user')}열기</a></div>` : ''}
     </section>` : ''}
+    <section class="card"><div class="card-h"><h3>휴대폰 앱</h3><span class="sub">${Install.standalone() ? '앱으로 실행 중' : ''}</span></div>
+      <div class="kvrow"><div class="w"><b>앱 설치 · 설치 QR</b><small>휴대폰 홈 화면에 앱으로 설치하고, 다른 직원 휴대폰용 설치 QR을 보여 줍니다</small></div><a class="btn" href="#/install">${ic('down')}열기</a></div>
+      <div class="kvrow"><div class="w"><b>새 정비 요청 알림</b><small>앱이 뒤에 있을 때도 이 기기에 알림을 띄웁니다 (앱을 완전히 닫으면 오지 않음)</small></div><label class="row" style="cursor:pointer;gap:6px"><input type="checkbox" class="cbx" id="reqNotify" ${S.settings.reqNotify && 'Notification' in window && Notification.permission === 'granted' ? 'checked' : ''}>받기</label></div></section>
     <section class="card"><div class="card-h"><h3>기본 설정</h3></div><form class="card-b" id="sf" autocomplete="off"><div class="fgrid" style="grid-template-columns:1fr">
       <label class="fld"><span>회사명</span><input name="company" value="${esc(S.settings.company)}" placeholder="QR 라벨 상단에 표시"></label>
       <label class="fld"><span>사용자 이름</span><input name="user" value="${esc(S.settings.user)}" placeholder="이력에 작업자로 기록" ${Sync.on ? 'disabled' : ''}><small>${Sync.on ? '로그인한 계정 이름이 사용됩니다. 변경은 관리자에게 요청하세요.' : '등록 화면의 담당자 기본값으로도 사용됩니다.'}</small></label>
@@ -1797,15 +1880,23 @@ async function viewSettings(v) {
     </section>
   </div>
   <input type="file" id="bkFile" accept=".json,application/json" hidden>`;
+  $('#reqNotify')?.addEventListener('change', async e => {
+    if (e.target.checked) {
+      if (!('Notification' in window)) { e.target.checked = false; return toast('이 브라우저는 알림을 지원하지 않습니다. 홈 화면에 앱으로 설치하면 사용할 수 있습니다.', true); }
+      const p = await Notification.requestPermission().catch(() => 'denied');
+      if (p !== 'granted') { e.target.checked = false; return toast('알림 권한이 거부되었습니다. 브라우저 설정에서 허용하세요.', true); }
+    }
+    S.settings.reqNotify = e.target.checked; await saveSettings(); toast(e.target.checked ? '새 정비 요청 알림을 받습니다' : '알림을 끕니다');
+  });
   $('#sf').onsubmit = async e => { e.preventDefault(); const fd = new FormData(e.target); S.settings.company = String(fd.get('company')).trim() || '미래'; if (!Sync.on) S.settings.user = String(fd.get('user')).trim(); await saveSettings(); updateFoot(); toast('저장되었습니다'); };
   $('#bkFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) restore(f); };
 }
 const blobToData = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); });
 const dataToBlob = async d => (await fetch(d)).blob();
 async function backup() {
-  const [molds, equipment, locations, events, photos, repairs] = await Promise.all(['molds', 'equipment', 'locations', 'events', 'photos', 'repairs'].map(s => DB.all(s)));
+  const [molds, equipment, locations, events, photos, repairs, requests] = await Promise.all(['molds', 'equipment', 'locations', 'events', 'photos', 'repairs', 'requests'].map(s => DB.all(s)));
   const ph = []; for (const p0 of photos) { const p = p0.blob ? p0 : await getPhoto(p0.id); if (p?.blob) ph.push({ ...p, blob: undefined, data: await blobToData(p.blob) }); }
-  const out = { app: 'mold-tracker', version: 2, exportedAt: new Date().toISOString(), settings: S.settings, codes: S.codes, repairCodes: S.rcodes, molds, equipment, locations, events, repairs, photos: ph };
+  const out = { app: 'mold-tracker', version: 2, exportedAt: new Date().toISOString(), settings: S.settings, codes: S.codes, repairCodes: S.rcodes, molds, equipment, locations, events, repairs, requests, photos: ph };
   download(new Blob([JSON.stringify(out)], { type: 'application/json' }), `금형관리_백업_${today()}.json`);
 }
 async function restore(file) {
@@ -1817,34 +1908,34 @@ async function restore(file) {
     if (!await confirmDlg(`${d.title || '백업'} (${(d.exportedAt || '').slice(0, 10)}) · ${what}\n\n내용을 서버에 올려 모든 사용자와 공유합니다.\n같은 Tool NO 금형이 이미 있으면 기존 금형을 그대로 두고, 수리 기록은 기존 금형에 연결합니다.`, '서버에 올리기')) return;
   } else if (!await confirmDlg(`${d.title || '백업'} (${(d.exportedAt || '').slice(0, 10)}) · ${what}\n\n현재 데이터를 모두 지우고 백업 내용으로 교체합니다.`, '복원', true)) return;
   const photos = []; for (const p of d.photos || []) { const { data, ...rest } = p; photos.push({ ...rest, blob: await dataToBlob(data) }); }
-  const all = ['molds', 'equipment', 'locations', 'events', 'photos', 'repairs', 'kv'];
+  const all = ['molds', 'equipment', 'locations', 'events', 'photos', 'repairs', 'requests', 'kv'];
   if (Sync.on) {
     // merge (no clear): keep molds that already exist under the same Tool NO and re-point records to them
     const cur = await DB.all('molds'), byNo = new Map(cur.map(m => [norm(m.moldNo), m.id])), remap = new Map();
     const molds = (d.molds || []).filter(m => { const ex = byNo.get(norm(m.moldNo)); if (ex && ex !== m.id) { remap.set(m.id, ex); return false; } return true; });
     const fix = x => remap.has(x.moldId) ? { ...x, moldId: remap.get(x.moldId) } : x;
-    const repairs = (d.repairs || []).map(fix), events = (d.events || []).map(fix);
-    await DB.tx(all, 'readwrite', ([ms, es, ls, evs, ps, rs, kv]) => {
+    const repairs = (d.repairs || []).map(fix), events = (d.events || []).map(fix), requests = (d.requests || []).map(fix);
+    await DB.tx(all, 'readwrite', ([ms, es, ls, evs, ps, rs, qs, kv]) => {
       molds.forEach(x => ms.put(x)); (d.equipment || []).forEach(x => es.put(x)); (d.locations || []).forEach(x => ls.put(x));
-      events.forEach(x => evs.put(x)); photos.forEach(x => ps.put(x)); repairs.forEach(x => rs.put(x));
+      events.forEach(x => evs.put(x)); photos.forEach(x => ps.put(x)); repairs.forEach(x => rs.put(x)); requests.forEach(x => qs.put(x));
       if (d.codes) kv.put(d.codes, 'codes'); if (d.repairCodes) kv.put(d.repairCodes, 'repairCodes'); if (d.settings?.company) kv.put({ company: d.settings.company }, 'shared');
     });
     await DB.track([...molds.map(x => ['molds', x.id, 'put']), ...(d.equipment || []).map(x => ['equipment', x.id, 'put']), ...(d.locations || []).map(x => ['locations', x.id, 'put']),
-      ...events.map(x => ['events', x.id, 'put']), ...photos.map(x => ['photos', x.id, 'put']), ...repairs.map(x => ['repairs', x.id, 'put']),
+      ...events.map(x => ['events', x.id, 'put']), ...photos.map(x => ['photos', x.id, 'put']), ...repairs.map(x => ['repairs', x.id, 'put']), ...requests.map(x => ['requests', x.id, 'put']),
       ['kv', 'codes', 'put'], ...(d.repairCodes ? [['kv', 'repairCodes', 'put']] : []), ['kv', 'shared', 'put']]);
     await loadAll(); updateFoot(); toast(`서버로 올리는 중입니다 · 금형 ${nf(molds.length)}개${remap.size ? ` (이미 있는 ${remap.size}개는 유지)` : ''}${repairs.length ? ` · 수리 기록 ${nf(repairs.length)}건` : ''}`); return go('#/');
   }
   await DB.tx(all, 'readwrite', st => {
     st.forEach(s => s.clear());
-    const [ms, es, ls, evs, ps, rs, kv] = st;
+    const [ms, es, ls, evs, ps, rs, qs, kv] = st;
     (d.molds || []).forEach(x => ms.put(x)); (d.equipment || []).forEach(x => es.put(x)); (d.locations || []).forEach(x => ls.put(x));
-    (d.events || []).forEach(x => evs.put(x)); photos.forEach(x => ps.put(x)); (d.repairs || []).forEach(x => rs.put(x));
+    (d.events || []).forEach(x => evs.put(x)); photos.forEach(x => ps.put(x)); (d.repairs || []).forEach(x => rs.put(x)); (d.requests || []).forEach(x => qs.put(x));
     kv.put(d.settings || {}, 'settings'); kv.put(d.codes || {}, 'codes'); if (d.repairCodes) kv.put(d.repairCodes, 'repairCodes');
   });
   await loadAll(); updateFoot(); S.sel.clear(); toast('복원되었습니다'); go('#/');
 }
 async function wipe() {
-  const all = ['molds', 'equipment', 'locations', 'events', 'photos', 'repairs', 'kv'];
+  const all = ['molds', 'equipment', 'locations', 'events', 'photos', 'repairs', 'requests', 'kv'];
   if (Sync.on) {
     const n = await Sync.count();
     if (!await confirmDlg(`이 기기에 저장된 사본을 지우고 서버에서 다시 받습니다.\n서버의 데이터는 지워지지 않습니다.${n ? `\n\n주의: 아직 서버로 보내지 못한 변경 ${n}건은 사라집니다.` : ''}`, '다시 받기', !!n)) return;
@@ -1945,6 +2036,41 @@ function renderRepairs(limit = 100) {
   body.onclick = e => { if (e.target.id === 'rmore') return renderRepairs(limit + 200); const row = e.target.closest('[data-rid]'); if (row) go('#/repair/' + row.dataset.rid); };
 }
 
+/* ----- inline suggestions under an input (the browser's own datalist popup covers the field on phones) ----- */
+function attachSuggest(input, source, onPick) {
+  input.removeAttribute('list'); input.setAttribute('autocomplete', 'off');
+  const wrap = document.createElement('div'); wrap.className = 'sugwrap';
+  input.parentNode.insertBefore(wrap, input); wrap.appendChild(input);
+  const box = document.createElement('div'); box.className = 'sug'; box.hidden = true; wrap.appendChild(box);
+  let items = [], idx = -1;
+  const draw = () => {
+    const q = norm(input.value).replace(/\s+/g, '');
+    items = q ? source(q).slice(0, 8) : [];
+    if (items.length === 1 && norm(items[0].v).replace(/\s+/g, '') === q) items = [];
+    idx = -1; box.hidden = !items.length;
+    box.innerHTML = items.map((x, i) => `<button type="button" data-i="${i}"><b class="mono">${esc(x.v)}</b>${x.sub ? `<span>${esc(x.sub)}</span>` : ''}</button>`).join('');
+  };
+  const pick = i => { const x = items[i]; if (!x) return; input.value = x.v; box.hidden = true; input.dispatchEvent(new Event('input', { bubbles: true })); input.dispatchEvent(new Event('change', { bubbles: true })); onPick?.(x); };
+  input.addEventListener('input', e => { if (e.isTrusted) draw(); });
+  input.addEventListener('focus', () => { if (matchMedia('(max-width:820px)').matches) setTimeout(() => input.scrollIntoView({ block: 'start', behavior: 'smooth' }), 250); if (input.value) draw(); });
+  input.addEventListener('blur', () => setTimeout(() => { box.hidden = true; }, 180));
+  input.addEventListener('keydown', e => {
+    if (box.hidden) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); idx = (idx + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; $$('button', box).forEach((b, i) => b.classList.toggle('on', i === idx)); }
+    else if (e.key === 'Enter' && idx >= 0) { e.preventDefault(); pick(idx); }
+    else if (e.key === 'Escape') box.hidden = true;
+  });
+  box.addEventListener('pointerdown', e => e.preventDefault()); // keep focus in the input while tapping a suggestion
+  box.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) { e.preventDefault(); pick(+b.dataset.i); } });
+}
+/* Tool NO suggestions: starts-with first, then contains; also matches customer Tool NO */
+const moldSuggest = q => {
+  const k = x => norm(x).replace(/\s+/g, ''), a = [], b = [];
+  for (const m of S.molds) { const n = k(m.moldNo), c = k(m.custToolNo); if (n.startsWith(q) || c.startsWith(q)) a.push(m); else if (n.includes(q) || c.includes(q)) b.push(m); }
+  return [...a.sort(sortNo), ...b.sort(sortNo)].slice(0, 8).map(m => ({ v: m.moldNo, sub: [m.name, m.custToolNo].filter(Boolean).join(' · ') }));
+};
+const equipSuggest = q => S.equip.filter(e => norm(e.code + e.name).replace(/\s+/g, '').includes(q)).slice(0, 8).map(e => ({ v: e.code, sub: e.name }));
+
 /* ----- form ----- */
 function codePickerHtml(cat, sel) {
   return `${sel.map(c => `<span class="chip"><b class="mono">${esc(c)}</b>&nbsp;${esc(rcodeL(cat, c))}<button type="button" data-unpick="${esc(c)}" aria-label="빼기">${ic('x')}</button></span>`).join('')}<button type="button" class="btn sm" data-pick>${ic('plus')}선택</button>`;
@@ -1969,8 +2095,10 @@ async function viewRepairForm(v, rec, params) {
     date: today(), worker: S.settings.user || '', reason: ['01'], pm: [], area: [], dtype: [], fix: [], repairEnd: nowLocal(), isPM: false,
     moldNo: m0?.moldNo || '', partNo: parts(m0)[0] || '', cavBefore: m0?.cavity ? `${m0.cavity}/${m0.cavity}` : '', cavAfter: m0?.cavity ? `${m0.cavity}/${m0.cavity}` : '',
   };
+  const req = isNew && params?.get('req') ? S.requests.find(x => x.id === params.get('req')) : null;
+  if (req) Object.assign(r, { reqId: req.id, prodEnd: tsLocal(req.at), requester: req.requester || '', dtype: [...(req.dtype || [])], defectCav: req.defectCav || '', cause: req.desc || '' });
   const sel = { reason: [...(r.reason || [])], pm: [...(r.pm || [])], area: [...(r.area || [])], dtype: [...(r.dtype || [])], fix: [...(r.fix || [])] };
-  const back = params?.get('from') === 'mold' && m0 ? '#/mold/' + m0.id : '#/repairs';
+  const back = req ? '#/request/' + req.id : params?.get('from') === 'mold' && m0 ? '#/mold/' + m0.id : '#/repairs';
   setNav('#/repairs', isNew ? '수리 등록' : '수리 기록');
   const dl = (id, vals) => `<datalist id="${id}">${[...new Set(vals.filter(Boolean))].slice(0, 3000).map(x => `<option value="${esc(x)}">`).join('')}</datalist>`;
   const f = (k, l, input, cls = '') => `<label class="fld ${cls}" data-f="${k}"><span>${l}</span>${input}</label>`;
@@ -1978,10 +2106,10 @@ async function viewRepairForm(v, rec, params) {
   const numIn = (k, val) => `<input name="${k}" class="num" inputmode="decimal" autocomplete="off" value="${esc(nf(val))}">`;
   v.innerHTML = `
   <a class="back" href="${back}">${ic('back')}${back.startsWith('#/mold/') ? '금형 상세' : '수리 기록부'}</a>
-  <div class="pagehead"><div class="tt"><h2>${isNew ? '수리 등록' : `수리 기록 · ${esc(r.date)}`}</h2><p>${isNew ? '금형 정비 · 수리 내용을 기록합니다. 코드는 기존 수리기록부의 코드표와 같습니다.' : `${esc(r.by ? '작성 ' + r.by + ' · ' : '')}${r.src === 'excel' ? '기존 엑셀에서 이관된 기록' : '앱에서 등록한 기록'}`}</p></div></div>
+  <div class="pagehead"><div class="tt"><h2>${isNew ? '수리 등록' : `수리 기록 · ${esc(r.date)}`}</h2><p>${req ? `<b>정비 요청</b>(${esc(req.requester || '')} · ${fmtDT(req.at)})의 내용을 채웠습니다. 저장하면 요청이 <b>완료</b>됩니다.` : isNew ? '금형 정비 · 수리 내용을 기록합니다. 코드는 기존 수리기록부의 코드표와 같습니다.' : `${esc(r.by ? '작성 ' + r.by + ' · ' : '')}${r.src === 'excel' ? '기존 엑셀에서 이관된 기록' : '앱에서 등록한 기록'}`}</p></div></div>
   <form id="rf" autocomplete="off" novalidate>
     <section class="card fsec"><div class="card-h"><h3><span class="no">1</span>금형 · 일자</h3></div><div class="card-b"><div class="fgrid">
-      ${f('moldNo', 'Tool NO<i>*</i>', `<div class="row" style="gap:6px">${inp('moldNo', r.moldNo, 'list="dl-tools" autocapitalize="characters" style="flex:1"')}<button type="button" class="btn icon" id="rScan" title="QR 스캔" aria-label="QR 스캔">${ic('scan')}</button></div><small id="minfo"></small>`, 'span2')}
+      ${f('moldNo', 'Tool NO<i>*</i>', `<div class="row" style="gap:6px">${inp('moldNo', r.moldNo, 'autocapitalize="characters" style="flex:1"')}<button type="button" class="btn icon" id="rScan" title="QR 스캔" aria-label="QR 스캔">${ic('scan')}</button></div><small id="minfo"></small>`, 'span2')}
       ${f('date', '일자<i>*</i>', `<input type="date" name="date" value="${esc(r.date)}">`)}
       ${f('reason', '정비 사유', `<select name="reason"><option value=""></option>${(S.rcodes.reason || []).map(([c, l]) => `<option value="${c}" ${sel.reason[0] === c ? 'selected' : ''}>${esc(c + ' ' + l)}</option>`).join('')}</select>`)}
       ${f('partNo', 'Part NO', inp('partNo', r.partNo, 'list="dl-parts"'), 'span2')}
@@ -2011,7 +2139,7 @@ async function viewRepairForm(v, rec, params) {
       <div></div>
       ${f('work', '작업 내용', `<textarea name="work" rows="2">${esc(r.work || '')}</textarea>`, 'span4')}
     </div></div></section>
-    ${dl('dl-tools', S.molds.map(m => m.moldNo))}${dl('dl-req', S.repairs.map(x => x.requester))}${dl('dl-work', [S.settings.user, ...S.repairs.map(x => x.worker)])}<datalist id="dl-parts"></datalist>
+    ${dl('dl-req', S.repairs.map(x => x.requester))}${dl('dl-work', [S.settings.user, ...S.repairs.map(x => x.worker)])}<datalist id="dl-parts"></datalist>
     <div class="formbar">${!isNew ? '<button type="button" class="btn danger" id="rDel" style="margin-right:auto">삭제</button>' : ''}<a class="btn" href="${back}">취소</a><button class="btn pri" type="submit">${isNew ? '등록' : '저장'}</button></div>
   </form>`;
   const form = $('#rf');
@@ -2031,6 +2159,7 @@ async function viewRepairForm(v, rec, params) {
     return m;
   };
   const stopInfo = () => { const x = dtMin(form.prodEnd.value, form.repairEnd.value); $('#stopInfo').textContent = x != null && x >= 0 ? `정지 시간 ${fmtMin(x)}` : ''; };
+  attachSuggest(form.moldNo, moldSuggest);
   form.moldNo.addEventListener('input', moldInfo);
   form.moldNo.addEventListener('change', () => { const m = moldInfo(); if (m && !form.partNo.value) form.partNo.value = parts(m)[0] || ''; if (m?.cavity && !form.cavBefore.value) form.cavBefore.value = form.cavAfter.value = `${m.cavity}/${m.cavity}`; });
   form.prodEnd.addEventListener('change', stopInfo); form.repairEnd.addEventListener('change', stopInfo);
@@ -2065,7 +2194,9 @@ async function viewRepairForm(v, rec, params) {
     if (out.isPM && (!m.pmLastDate || out.date >= m.pmLastDate)) { m.pmLastDate = out.date; if (out.qtyTotal != null) m.pmLastShot = out.qtyTotal; ch = true; }
     if (ch) { m.updatedAt = now; await DB.put('molds', m); }
     if (isNew) await logEvent(m.id, 'repair', `${out.isPM ? '[PM] ' : ''}${repairSummary(out)}`.slice(0, 200));
-    toast(isNew ? '수리 기록이 등록되었습니다' : '저장되었습니다');
+    const rq = isNew && out.reqId && S.requests.find(x => x.id === out.reqId);
+    if (rq && reqActive(rq)) await reqClose(rq, 'done', { doneBy: S.settings.user || '', doneAt: now, repairId: out.id });
+    toast(rq ? '수리 기록이 등록되고 정비 요청이 완료되었습니다' : isNew ? '수리 기록이 등록되었습니다' : '저장되었습니다');
     go(back);
   });
 }
@@ -2228,6 +2359,116 @@ async function openRepairImport(file) {
   draw();
 }
 
+/* ---------- equipment / storage location Excel import ---------- */
+const REF_IMP = {
+  equip: {
+    title: '설비', store: 'equipment', list: () => S.equip,
+    fields: [['code', '설비코드'], ['name', '설비명'], ['type', '구분'], ['tonnage', '톤수 (TON)'], ['line', '라인 / 위치'], ['note', '비고']],
+    alias: {
+      code: ['설비코드', '설비번호', '설비no', '호기', '호기번호', '기계번호', 'mcno', 'machineno', 'machine', '사출기no', '사출기번호', 'equipmentno', 'equipno', 'code', '코드', '설비관리번호'],
+      name: ['설비명', '기계명', '설비이름', 'machinename', 'equipmentname', '모델명', '모델', 'model', 'name', '명칭', '사출기명'],
+      type: ['구분', '설비구분', '종류', 'type', '유형', '설비종류', '기종'],
+      tonnage: ['톤수', 'ton', 'tonnage', '형체력', '용량', '사출톤수', '규격'],
+      line: ['라인', '위치', '설치위치', 'line', '라인위치', '설치장소', '공장', '동'],
+      note: ['비고', '메모', 'note', 'remark', 'remarks', '특이사항'],
+    },
+    extra: { '제조사': ['제조사', '제작사', 'maker', '메이커'], '제작년도': ['제작년도', '제작연도', '연식', '도입년도', '도입일', '제조년도'], 'S/N': ['시리얼', 'serialno', 'sn', '제조번호'] },
+    sample: [['P-01', '220T 사출기 1호기', '사출기', 220, '1공장 A라인', ''], ['P-02', '350T 사출기 2호기', '사출기', 350, '1공장 A라인', '']],
+  },
+  locs: {
+    title: '보관 위치', store: 'locations', list: () => S.locs,
+    fields: [['code', '위치코드'], ['name', '위치명'], ['zone', '구역'], ['note', '비고']],
+    alias: {
+      code: ['위치코드', '랙', '랙번호', '랙코드', 'location', 'locationcode', 'code', '코드', '보관위치', '위치'],
+      name: ['위치명', '명칭', 'name', '이름', '랙명'],
+      zone: ['구역', '창고', 'zone', '동', '보관장소', '장소', '공장'],
+      note: ['비고', '메모', 'note', 'remark', '특이사항'],
+    },
+    extra: {},
+    sample: [['A-01-1', '금형창고 A랙 1단', '1공장 금형창고', ''], ['A-01-2', '금형창고 A랙 2단', '1공장 금형창고', '']],
+  },
+};
+function refMapHeader(cfg, row) {
+  const map = {}, extra = {};
+  row.forEach((c, i) => {
+    const k = hkey(cTxt(c)); if (!k) return;
+    for (const [f, al] of Object.entries(cfg.alias)) if (map[f] == null && al.includes(k)) { map[f] = i; return; }
+    for (const [lab, al] of Object.entries(cfg.extra)) if (extra[lab] == null && al.includes(k)) { extra[lab] = i; return; }
+  });
+  return { map, extra, score: Object.keys(map).length + Object.keys(extra).length };
+}
+function pickRefImport(kind) {
+  const i = document.createElement('input'); i.type = 'file'; i.accept = '.xlsx,.xlsm,.xls,.xlsb,.csv';
+  i.onchange = () => { const f = i.files[0]; if (f) openRefImport(kind, f); };
+  i.click();
+}
+async function refTemplate(kind) {
+  const cfg = REF_IMP[kind]; await loadScript('vendor/xlsx.full.min.js');
+  const ws = XLSX.utils.aoa_to_sheet([cfg.fields.map(f => f[1]), ...cfg.sample]);
+  ws['!cols'] = cfg.fields.map(() => ({ wch: 18 }));
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, cfg.title);
+  XLSX.writeFile(wb, `${cfg.title}_등록양식.xlsx`);
+}
+async function openRefImport(kind, file) {
+  const cfg = REF_IMP[kind];
+  let wb;
+  try { wb = await readBook(file); } catch (e) { return toast('엑셀 파일을 읽지 못했습니다' + (/password|encrypt/i.test(e?.message || '') ? ' (암호를 해제한 뒤 올려 주세요)' : ''), true); }
+  // the sheet + header row with the most recognised columns (needs a code or a name column)
+  let best = null;
+  for (const n of wb.SheetNames) {
+    const grid = sheetGrid(wb.Sheets[n]);
+    grid.slice(0, 30).forEach((row, i) => { const h = refMapHeader(cfg, row); if ((h.map.code != null || h.map.name != null) && h.score >= 2 && (!best || h.score > best.score)) best = { n, grid, hr: i, ...h }; });
+  }
+  if (!best) return toast(`${cfg.title} 목록 형식을 찾지 못했습니다. '${cfg.fields[0][1]}' 또는 '${cfg.fields[1][1]}' 열이 있는 제목 행이 필요합니다. [양식 받기]로 받은 파일을 참고하세요.`, true);
+  const { grid, hr, map, extra } = best, g = (row, f) => map[f] == null ? null : row[map[f]];
+  const byCode = new Map(cfg.list().map(x => [norm(x.code), x])), seen = new Set();
+  const rows = [];
+  for (const row of grid.slice(hr + 1)) {
+    let code = cTxt(g(row, 'code')), name = cTxt(g(row, 'name'));
+    if (!code && !name) continue;
+    if (!code) code = name;
+    if (seen.has(norm(code))) continue; seen.add(norm(code));
+    const o = { code, name };
+    cfg.fields.forEach(([k]) => { if (k === 'code' || k === 'name') return; const c = g(row, k); if (c == null) return; o[k] = k === 'tonnage' ? cNum(c) : cTxt(c); });
+    const ex = Object.entries(extra).map(([lab, i]) => { const v = cTxt(row[i]); return v ? `${lab}: ${v}` : ''; }).filter(Boolean);
+    if (ex.length) o.note = [o.note, ...ex].filter(Boolean).join(' · ');
+    if (!o.name) o.name = kind === 'equip' ? [o.type, o.tonnage ? o.tonnage + 'T' : '', code].filter(Boolean).join(' ') : code;
+    for (const k of Object.keys(o)) if (o[k] === '' || o[k] == null) delete o[k];
+    o.ex = byCode.get(norm(code)); rows.push(o);
+  }
+  if (!rows.length) return toast('가져올 행이 없습니다', true);
+  const opt = { update: true };
+  const md = modal({ title: `${cfg.title} 엑셀 가져오기`, cls: 'wide imp', body: '<div id="rfB"></div>', foot: `<button class="btn" data-close>취소</button><button class="btn pri" data-ok>가져오기</button>` });
+  const ok = md.querySelector('[data-ok]');
+  const draw = () => {
+    const nNew = rows.filter(r => !r.ex).length, nUpd = rows.filter(r => r.ex).length, n = nNew + (opt.update ? nUpd : 0);
+    const cols = [...cfg.fields.filter(([k]) => map[k] != null).map(([k, l]) => `${XLSX.utils.encode_col(map[k])} ${esc(cTxt(grid[hr][map[k]]))} → <b>${l}</b>`), ...Object.entries(extra).map(([lab, i]) => `${XLSX.utils.encode_col(i)} ${esc(cTxt(grid[hr][i]))} → <b>비고(${lab})</b>`)];
+    md.querySelector('#rfB').innerHTML = `
+      <div class="imp-top"><span class="fn">${ic('file')}${esc(file.name)}</span><span class="faint">시트 ${esc(best.n)} · 제목 ${hr + 1}행</span></div>
+      <div class="imp-h"><b>인식한 열</b><span>열 이름을 보고 자동으로 연결했습니다</span></div>
+      <div class="imp-res">${cols.map(c => `<span class="pill">${c}</span>`).join('')}</div>
+      ${map.code == null ? `<div class="imp-warn">'${cfg.fields[0][1]}' 열이 없어 ${cfg.fields[1][1]}을(를) 코드로 사용합니다.</div>` : ''}
+      <div class="imp-h"><b>미리보기</b><div class="imp-res"><span class="pill add">신규 ${nNew}</span>${nUpd ? `<span class="pill ${opt.update ? 'upd' : 'skip'}">이미 있는 코드 ${nUpd} → ${opt.update ? '갱신' : '건너뜀'}</span>` : ''}</div></div>
+      ${nUpd ? `<div class="imp-opt" style="margin-bottom:10px"><label><input type="checkbox" class="cbx" data-o="update" ${opt.update ? 'checked' : ''}>이미 등록된 ${cfg.fields[0][1]}는 엑셀 값으로 갱신</label></div>` : ''}
+      <div class="imp-box imp-pv" style="max-height:40vh"><table><thead><tr>${cfg.fields.map(([, l]) => `<th>${l}</th>`).join('')}<th>처리</th></tr></thead><tbody>
+        ${rows.slice(0, 60).map(r => `<tr>${cfg.fields.map(([k]) => `<td class="${k === 'code' ? 'mono' : k === 'tonnage' ? 'tnum' : ''}">${esc(k === 'tonnage' ? nf(r[k]) : r[k] ?? '')}</td>`).join('')}<td>${r.ex ? `<span class="pill ${opt.update ? 'upd' : 'skip'}">${opt.update ? '갱신' : '건너뜀'}</span>` : '<span class="pill add">신규</span>'}</td></tr>`).join('')}
+      </tbody></table>${rows.length > 60 ? `<div class="faint" style="padding:8px 12px;font-size:12px">외 ${rows.length - 60}행</div>` : ''}</div>`;
+    ok.disabled = !n; ok.textContent = `${n}건 가져오기`;
+  };
+  md.querySelector('#rfB').addEventListener('change', e => { if (e.target.dataset.o) { opt[e.target.dataset.o] = e.target.checked; draw(); } });
+  ok.onclick = async () => {
+    ok.disabled = true;
+    const out = rows.filter(r => !r.ex || opt.update).map(({ ex, ...r }) => ex ? { ...ex, ...r } : { id: uid(), ...r });
+    await DB.tx(cfg.store, 'readwrite', st => out.forEach(x => st.put(x)));
+    await DB.track(out.map(x => [cfg.store, x.id, 'put']));
+    if (kind === 'equip') { const t = new Set(S.codes.equipType); const add = out.map(x => x.type).filter(x => x && !t.has(x)); if (add.length) { S.codes.equipType.push(...new Set(add)); await saveCodes(); } }
+    await loadAll(); md.close(); S.masterTab = kind;
+    toast(`${cfg.title} ${out.length}건을 가져왔습니다`);
+    go('#/master');
+  };
+  draw();
+}
+
 /* ----- Excel export in the original record layout ----- */
 async function exportRepairsXlsx(list) {
   await loadScript('vendor/xlsx.full.min.js');
@@ -2250,7 +2491,7 @@ async function exportRepairsXlsx(list) {
    everyone else's changes, so each device only reads what changed.
    Photos live in `blobs/{id}` and are downloaded only when someone opens them. */
 const CFG = Object.assign({ firebase: null }, window.MIRAE_CONFIG || {});
-const SYNC_STORES = ['molds', 'equipment', 'locations', 'events', 'photos', 'repairs'];
+const SYNC_STORES = ['molds', 'equipment', 'locations', 'events', 'photos', 'repairs', 'requests'];
 const SYNC_KV = new Set(['codes', 'shared', 'xlsMap', 'repairCodes']);
 const EMAIL_DOMAIN = 'users.mirae-mold.app'; // login IDs are mapped to these internal addresses (no mail is ever sent)
 const UNAME = /^[a-z0-9][a-z0-9_.-]{1,39}$/;
@@ -2300,7 +2541,7 @@ const Sync = {
     this.run();
   },
   setUser(uid, d) {
-    this.user = { id: uid, username: d.username, name: d.name || d.username, role: d.role || 'user' };
+    this.user = { id: uid, username: d.username, name: d.name || d.username, role: d.role || 'user', dept: d.dept || '' };
     localStorage.setItem('mirae.user', JSON.stringify(this.user));
     S.settings.user = this.user.name;
   },
@@ -2338,7 +2579,7 @@ const Sync = {
     const cred = await F.createUserWithEmailAndPassword(this.auth, email, pw);
     const b = F.writeBatch(this.db);
     b.set(this.ref('meta', 'setup'), { uid: cred.user.uid, at: F.serverTimestamp() });
-    b.set(this.ref('users', cred.user.uid), { username: un, name, role: 'admin', active: true, created: F.serverTimestamp() });
+    b.set(this.ref('users', cred.user.uid), { username: un, name, role: 'admin', dept: '정비', active: true, created: F.serverTimestamp() });
     b.set(this.ref('logins', un), { email, uid: cred.user.uid });
     await b.commit();
     this.fbUser = cred.user; this.setUser(cred.user.uid, { username: un, name, role: 'admin' });
@@ -2361,7 +2602,7 @@ const Sync = {
     const loginForm = `<form class="login-card" data-f="login" autocomplete="on"><img src="logo.png" alt="(주)미래"><h2>금형관리 시스템</h2><p>아이디와 비밀번호로 로그인하세요.</p>
       <label class="fld"><span>아이디</span><input name="id" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
       <label class="fld"><span>비밀번호</span><input name="pw" type="password" autocomplete="current-password" required></label>
-      <div class="login-err">${esc(msg)}</div><button class="btn pri">로그인</button><small>계정이 없으면 관리자에게 요청하세요.</small><a class="login-setup" hidden>처음 사용 — 관리자 계정 만들기</a></form>`;
+      <div class="login-err">${esc(msg)}</div><button class="btn pri">로그인</button><small>계정이 없으면 관리자에게 요청하세요.</small><a class="login-setup" hidden>처음 사용 — 관리자 계정 만들기</a>${Install.standalone() ? '' : `<a class="login-inst" data-install-qr>${ic('down')}${Install.mobile() ? '이 휴대폰에 앱으로 설치' : '휴대폰 앱 설치 QR 보기'}</a>`}</form>`;
     const setupForm = `<form class="login-card" data-f="setup" autocomplete="off"><img src="logo.png" alt="(주)미래"><h2>최초 관리자 만들기</h2><p>시스템을 처음 쓸 때 한 번만 합니다.<br>이 계정으로 직원 계정을 만들게 됩니다.</p>
       <label class="fld"><span>아이디</span><input name="un" autocapitalize="none" spellcheck="false" placeholder="영문 소문자 · 숫자 (예: admin)" required></label>
       <label class="fld"><span>이름</span><input name="name" placeholder="예) 김관리" required></label>
@@ -2452,7 +2693,7 @@ const Sync = {
   },
   /* refresh the screen unless the user is in the middle of typing */
   async changed() {
-    await loadAll(); updateFoot();
+    await loadAll(); updateFoot(); updateBadges(); notifyRequests();
     const busy = $('#modal-root').children.length || /^#\/mold\/(new|[^/]+\/edit)/.test(location.hash) || document.activeElement?.matches?.('input,textarea,select');
     if (busy) return;
     const y = window.scrollY; await route(); window.scrollTo(0, y);
@@ -2540,13 +2781,13 @@ const Sync = {
     const s = await withTimeout(this.F.getDocs(this.F.collection(this.db, 'users')), 15000);
     return s.docs.map(d => ({ id: d.id, ...d.data() })).filter(u => !u.replacedBy).sort((a, b) => a.username.localeCompare(b.username));
   },
-  async addUser(username, name, pw, role = 'user') {
+  async addUser(username, name, pw, role = 'user', dept = '') {
     const un = username.trim().toLowerCase(), F = this.F;
     if (!UNAME.test(un)) throw new Error('아이디 형식 (영문 소문자 · 숫자 · . _ -)');
     if ((await F.getDoc(this.ref('logins', un))).exists()) throw Object.assign(new Error('이미 있는 아이디'), { code: 'dup' });
     const email = mkEmail(un), uid = await this.createAuthUser(email, pw);
     const b = F.writeBatch(this.db);
-    b.set(this.ref('users', uid), { username: un, name: name || un, role, active: true, created: F.serverTimestamp(), createdBy: this.user.username });
+    b.set(this.ref('users', uid), { username: un, name: name || un, role, dept, active: true, created: F.serverTimestamp(), createdBy: this.user.username });
     b.set(this.ref('logins', un), { email, uid });
     await b.commit();
   },
@@ -2555,7 +2796,7 @@ const Sync = {
   async resetPassword(u, pw) {
     const F = this.F, email = mkEmail(u.username), uid = await this.createAuthUser(email, pw);
     const b = F.writeBatch(this.db);
-    b.set(this.ref('users', uid), { username: u.username, name: u.name, role: u.role || 'user', active: u.active !== false, created: u.created || F.serverTimestamp(), createdBy: this.user.username });
+    b.set(this.ref('users', uid), { username: u.username, name: u.name, role: u.role || 'user', dept: u.dept || '', active: u.active !== false, created: u.created || F.serverTimestamp(), createdBy: this.user.username });
     b.update(this.ref('users', u.id), { active: false, replacedBy: uid });
     b.set(this.ref('logins', u.username), { email, uid });
     await b.commit();
@@ -2603,11 +2844,11 @@ async function viewUsers(v) {
   const actions = u => `<button class="btn sm" data-u="edit" data-id="${u.id}">수정</button> ${u.id !== Sync.user.id ? `<button class="btn sm" data-u="pw" data-id="${u.id}">비밀번호 초기화</button>` : ''}`;
   v.innerHTML = `<div class="pagehead"><div class="tt"><h2>사용자 관리</h2><p>사용 중 ${act}명 · 전체 ${list.length}명. 퇴사자는 <b>사용 중지</b>하면 바로 로그인이 막히고 이력의 작업자 이름은 유지됩니다.</p></div>
     <div class="act"><button class="btn" data-u="bulk">${ic('plus')}여러 명 추가</button><button class="btn pri" data-u="add">${ic('plus')}사용자 추가</button></div></div>
-    <div class="card"><table class="tbl utbl"><thead><tr><th>아이디</th><th>이름</th><th>권한</th><th>상태</th><th>등록일</th><th></th></tr></thead><tbody>
-    ${list.map(u => `<tr><td class="mono">${esc(u.username)}</td><td>${esc(u.name)}</td><td>${u.role === 'admin' ? '<span class="tag" style="background:var(--accent-l);color:var(--accent)">관리자</span>' : '<span class="tag">사용자</span>'}</td>
+    <div class="card"><table class="tbl utbl"><thead><tr><th>아이디</th><th>이름</th><th>부서</th><th>권한</th><th>상태</th><th>등록일</th><th></th></tr></thead><tbody>
+    ${list.map(u => `<tr><td class="mono">${esc(u.username)}</td><td>${esc(u.name)}</td><td>${esc(u.dept || '-')}</td><td>${u.role === 'admin' ? '<span class="tag" style="background:var(--accent-l);color:var(--accent)">관리자</span>' : '<span class="tag">사용자</span>'}</td>
       <td>${u.active ? '<span class="badge st-run">사용</span>' : '<span class="badge st-scrap">중지</span>'}</td><td class="faint">${dt(u)}</td><td style="text-align:right;white-space:nowrap">${actions(u)}</td></tr>`).join('')}
     </tbody></table>
-    <div class="mcards">${list.map(u => `<div class="mc"><div class="w"><div class="l1"><span><b>${esc(u.name)}</b> <span class="mono muted">${esc(u.username)}</span></span>${u.active ? '<span class="badge st-run">사용</span>' : '<span class="badge st-scrap">중지</span>'}</div><div class="l3">${actions(u)}</div></div></div>`).join('')}</div></div>`;
+    <div class="mcards">${list.map(u => `<div class="mc"><div class="w"><div class="l1"><span><b>${esc(u.name)}</b> <span class="mono muted">${esc(u.username)}</span>${u.dept ? ` <span class="tag">${esc(u.dept)}</span>` : ''}</span>${u.active ? '<span class="badge st-run">사용</span>' : '<span class="badge st-scrap">중지</span>'}</div><div class="l3">${actions(u)}</div></div></div>`).join('')}</div></div>`;
   v.onclick = e => {
     const b = e.target.closest('[data-u]'); if (!b) return;
     const k = b.dataset.u, u = list.find(x => x.id === b.dataset.id);
@@ -2622,21 +2863,22 @@ function userDlg(u) {
     <label class="fld"><span>아이디<i>*</i></span><input name="username" value="${esc(u.username || '')}" ${isNew ? '' : 'disabled'} placeholder="예) kim.cs" autocapitalize="none"><small>영문 소문자 · 숫자 · . _ - (로그인에 사용)</small></label>
     <label class="fld"><span>이름<i>*</i></span><input name="name" value="${esc(u.name || '')}" placeholder="예) 김철수"><small>이력에 작업자로 표시</small></label>
     ${isNew ? '<label class="fld span2"><span>초기 비밀번호<i>*</i></span><input name="password" placeholder="8자 이상"><small>첫 로그인 후 설정 화면에서 본인이 변경할 수 있습니다.</small></label>' : ''}
+    <label class="fld"><span>부서</span><select name="dept">${DEPTS.map(d => `<option value="${d}" ${(u.dept || '') === d ? 'selected' : ''}>${d || '(지정 안 함)'}</option>`).join('')}</select><small>정비팀만 정비 요청을 접수 · 처리합니다</small></label>
     <label class="fld"><span>권한</span><select name="role" ${self ? 'disabled' : ''}><option value="user" ${u.role !== 'admin' ? 'selected' : ''}>사용자</option><option value="admin" ${u.role === 'admin' ? 'selected' : ''}>관리자 (사용자 관리 가능)</option></select></label>
     <label class="fld"><span>상태</span><select name="active" ${self ? 'disabled' : ''}><option value="1" ${u.active ? 'selected' : ''}>사용</option><option value="0" ${u.active ? '' : 'selected'}>사용 중지 (로그인 차단)</option></select></label>
     <button hidden></button></form>`,
     foot: `<button class="btn" data-close>취소</button><button class="btn pri" data-ok>${isNew ? '추가' : '저장'}</button>` });
   const f = md.querySelector('form'), ok = md.querySelector('[data-ok]');
   const save = async () => {
-    const fd = new FormData(f), name = String(fd.get('name')).trim();
+    const fd = new FormData(f), name = String(fd.get('name')).trim(), dept = String(fd.get('dept') || '');
     if (!name) return toast('이름을 입력하세요', true);
     ok.disabled = true;
     try {
       if (isNew) {
         const pw = String(fd.get('password'));
         if (!pwOk(pw)) return toast('비밀번호는 8자 이상이어야 합니다', true);
-        await Sync.addUser(String(fd.get('username')), name, pw, fd.get('role'));
-      } else await Sync.updateUser(u.id, self ? { name } : { name, role: fd.get('role'), active: fd.get('active') === '1' });
+        await Sync.addUser(String(fd.get('username')), name, pw, fd.get('role'), dept);
+      } else await Sync.updateUser(u.id, self ? { name, dept } : { name, dept, role: fd.get('role'), active: fd.get('active') === '1' });
       md.close(); toast('저장되었습니다'); route();
     } catch (e) { toast(e.code === 'dup' ? '이미 사용 중인 아이디입니다' : '저장 실패: ' + fbMsg(e), true); }
     finally { ok.disabled = false; }
@@ -2656,8 +2898,8 @@ function pwResetDlg(u) {
   f.onsubmit = e => { e.preventDefault(); save(); }; ok.onclick = save;
 }
 function bulkUserDlg() {
-  const md = modal({ title: '여러 명 추가', cls: 'wide', body: `<p class="muted" style="margin:0 0 10px;font-size:13px">한 줄에 한 명씩 <b>아이디, 이름</b>을 입력하세요. 엑셀에서 두 열을 복사해 붙여 넣어도 됩니다.</p>
-    <textarea class="ctl" id="bu" rows="10" style="width:100%;height:auto;padding:10px;font-family:inherit" placeholder="kim.cs, 김철수&#10;lee.yh, 이영희"></textarea>
+  const md = modal({ title: '여러 명 추가', cls: 'wide', body: `<p class="muted" style="margin:0 0 10px;font-size:13px">한 줄에 한 명씩 <b>아이디, 이름, 부서</b>를 입력하세요 (부서는 생략 가능: 정비 · 생산 · 관리). 엑셀에서 열을 복사해 붙여 넣어도 됩니다.</p>
+    <textarea class="ctl" id="bu" rows="10" style="width:100%;height:auto;padding:10px;font-family:inherit" placeholder="kim.cs, 김철수, 정비&#10;lee.yh, 이영희, 생산"></textarea>
     <div class="fgrid" style="margin-top:12px"><label class="fld"><span>공통 초기 비밀번호</span><input id="bpw" placeholder="8자 이상"></label></div><div id="bres" class="muted" style="margin-top:10px;font-size:12.5px"></div>`,
     foot: '<button class="btn" data-close>닫기</button><button class="btn pri" data-ok>추가</button>' });
   const ok = md.querySelector('[data-ok]');
@@ -2666,9 +2908,10 @@ function bulkUserDlg() {
     const rows = md.querySelector('#bu').value.split(/\r?\n/).map(l => l.split(/\t|,/).map(x => x.trim())).filter(r => r[0]);
     if (!rows.length) return toast('추가할 사용자를 입력하세요', true);
     ok.disabled = true; const good = [], bad = [];
-    for (const [username, name] of rows) {
+    for (const [username, name, dept0] of rows) {
+      const dept = DEPTS.find(d => d && dept0 && (d === dept0 || dept0.startsWith(d))) || '';
       md.querySelector('#bres').textContent = `추가 중… ${good.length + bad.length + 1}/${rows.length}`;
-      try { await Sync.addUser(username, name, pw); good.push(username); }
+      try { await Sync.addUser(username, name, pw, 'user', dept); good.push(username); }
       catch (e) { bad.push(`${username}: ${e.code === 'dup' ? '이미 있는 아이디' : fbMsg(e)}`); }
     }
     ok.disabled = false;
@@ -2692,10 +2935,291 @@ function myPwDlg() {
   f.onsubmit = e => { e.preventDefault(); save(); }; md.querySelector('[data-ok]').onclick = save;
 }
 
+/* ---------- maintenance requests (정비 요청) ----------
+   Production scans the mold QR and asks for maintenance; the maintenance team accepts it,
+   and the repair record written for it closes the request.
+   { id, moldId, moldNo, at, requester, requesterId, urgency, machine, dtype[], defectCav, desc, photoIds[],
+     status: open|accepted|done|rejected|canceled, prevStatus, acceptedBy, acceptedAt, doneBy, doneAt, repairId, rejectReason } */
+const DEPTS = ['', '정비', '생산', '관리', '기타'];
+/* who can accept / reject / close requests: maintenance team and admins (users without a department keep full access) */
+const canMaint = () => !Sync.on || !Sync.user || Sync.isAdmin() || !Sync.user.dept || Sync.user.dept === '정비';
+const URG = [{ k: 'normal', l: '일반' }, { k: 'urgent', l: '긴급' }, { k: 'stop', l: '생산 중단' }];
+const RQS = { open: '요청', accepted: '정비중', done: '완료', rejected: '반려', canceled: '취소' };
+const urgL = k => (URG.find(u => u.k === k) || URG[0]).l;
+const reqActive = r => r.status === 'open' || r.status === 'accepted';
+const reqOpenOf = moldId => S.requests.filter(r => r.moldId === moldId && reqActive(r)).sort((a, b) => b.at - a.at);
+const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? '방금' : m < 60 ? `${m}분 전` : m < 1440 ? `${Math.floor(m / 60)}시간 전` : `${Math.floor(m / 1440)}일 전`; };
+const urgBadge = k => `<span class="badge urg-${k}">${urgL(k)}</span>`;
+const rqBadge = s => `<span class="badge rq-${s}">${RQS[s] || s}</span>`;
+const tsLocal = t => { const d = new Date(t); return `${fmtD(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+function updateBadges() {
+  const n = S.requests.filter(reqActive).length, urgent = S.requests.some(r => reqActive(r) && r.urgency !== 'normal');
+  $$('[data-nav="#/requests"]').forEach(a => { let b = a.querySelector('.nbadge'); if (!n) return b?.remove(); if (!b) { b = document.createElement('i'); b.className = 'nbadge'; a.appendChild(b); } b.textContent = n > 99 ? '99+' : n; b.classList.toggle('hot', urgent); });
+}
+/* new requests from other people → toast (+ system notification when the app is in the background) */
+function notifyRequests(first) {
+  const seen = S._reqSeen || (S._reqSeen = new Set());
+  const fresh = S.requests.filter(r => r.status === 'open' && !seen.has(r.id));
+  fresh.forEach(r => seen.add(r.id));
+  if (first || !canMaint()) return;
+  for (const r of fresh) {
+    if (r.requesterId && r.requesterId === Sync.user?.id) continue;
+    const title = `정비 요청${r.urgency !== 'normal' ? ' · ' + urgL(r.urgency) : ''} — ${r.moldNo}`, body = [r.requester, rcodeTxt('dtype', r.dtype, true), r.desc].filter(Boolean).join(' · ');
+    toast(`${title} (${r.requester || ''})`);
+    navigator.vibrate?.(r.urgency === 'normal' ? 120 : [200, 100, 200]);
+    if (document.hidden && S.settings.reqNotify && 'Notification' in window && Notification.permission === 'granted')
+      navigator.serviceWorker?.ready.then(sw => sw.showNotification(title, { body, icon: 'icon-192.png', badge: 'icon-192.png', tag: 'req-' + r.id, data: { url: './index.html#/request/' + r.id } })).catch(() => {});
+  }
+}
+
+/* ----- new request ----- */
+async function viewRequestForm(v, params) {
+  setNav('#/requests', '정비 요청');
+  const m0 = moldById(params?.get('mold'));
+  const sel = { dtype: [] }, photos = [];
+  const open0 = m0 ? reqOpenOf(m0.id) : [];
+  v.innerHTML = `
+  <a class="back" href="${m0 ? '#/mold/' + m0.id : '#/requests'}">${ic('back')}${m0 ? '금형 상세' : '정비 요청'}</a>
+  <div class="pagehead"><div class="tt"><h2>정비 요청</h2><p>금형에 문제가 있으면 정비팀에 요청합니다. 요청하면 정비팀 화면에 바로 표시됩니다.</p></div></div>
+  ${open0.length ? `<div class="lbl-note" style="background:var(--warn-l);color:var(--warn);border-color:#f0d9b0">${ic('bell')}<span>이 금형은 이미 <b>${RQS[open0[0].status]}</b> 상태의 요청이 있습니다 (${esc(open0[0].requester || '')} · ${ago(open0[0].at)}). <a href="#/request/${open0[0].id}" style="text-decoration:underline">요청 보기</a></span></div>` : ''}
+  <form id="qf" autocomplete="off" novalidate>
+    <section class="card fsec"><div class="card-b"><div class="fgrid">
+      <label class="fld span2" data-f="moldNo"><span>Tool NO<i>*</i></span><div class="row" style="gap:6px"><input name="moldNo" value="${esc(m0?.moldNo || '')}" autocapitalize="characters" style="flex:1"><button type="button" class="btn icon" id="qScan" aria-label="QR 스캔">${ic('scan')}</button></div><small id="qinfo"></small></label>
+      <div class="fld span2"><span>긴급도</span><div class="seg urg" id="qurg">${URG.map((u, i) => `<label><input type="radio" name="urgency" value="${u.k}" ${i === 0 ? 'checked' : ''}><span>${u.l}</span></label>`).join('')}</div></div>
+      <label class="fld" data-f="machine"><span>설비 (호기)</span><input name="machine" placeholder="예) P-03" value="${esc(m0?.location?.kind === 'equip' ? eqById(m0.location.refId)?.code || '' : '')}"></label>
+      <label class="fld" data-f="defectCav"><span>불량 Cav</span><input name="defectCav" placeholder="예) A,B"></label>
+      <div class="fld span2"><span>증상 (불량 유형)</span><div class="cpick" data-cat="dtype"></div></div>
+      <label class="fld span4" data-f="desc"><span>상세 내용<i>*</i></span><textarea name="desc" rows="3" placeholder="예) 게이트 쪽 버 발생, 취출 시 제품 걸림"></textarea></label>
+      <div class="fld span4"><span>사진</span><div class="photos" id="qph"></div><input type="file" id="qphf" accept="image/*" capture="environment" multiple hidden></div>
+    </div></div></section>
+    <div class="formbar"><a class="btn" href="${m0 ? '#/mold/' + m0.id : '#/requests'}">취소</a><button class="btn pri" type="submit">${ic('bell')}정비 요청</button></div>
+  </form>`;
+  const form = $('#qf');
+  const info = () => { const m = moldByNo(form.moldNo.value); $('#qinfo').innerHTML = m ? `${esc(m.name)}${m.customer ? ' · ' + esc(m.customer) : ''}` : form.moldNo.value.trim() ? '<span style="color:var(--danger)">금형 목록에 없는 Tool NO 입니다</span>' : ''; return m; };
+  attachSuggest(form.moldNo, moldSuggest); attachSuggest(form.machine, equipSuggest);
+  form.moldNo.addEventListener('input', info); info();
+  $('#qScan').onclick = () => Scanner.open(val => { form.moldNo.value = val; info(); });
+  const drawPick = () => { form.querySelector('.cpick').innerHTML = codePickerHtml('dtype', sel.dtype); };
+  drawPick();
+  form.querySelector('.cpick').addEventListener('click', e => {
+    const un = e.target.closest('[data-unpick]');
+    if (un) { sel.dtype = sel.dtype.filter(c => c !== un.dataset.unpick); drawPick(); }
+    else if (e.target.closest('[data-pick]')) codePickDlg('dtype', sel.dtype, arr => { sel.dtype = arr; drawPick(); });
+  });
+  const drawPh = () => { $('#qph').innerHTML = photos.map((p, i) => `<div class="ph"><img src="${p.url || (p.url = objUrl(p.blob))}" alt=""><button type="button" data-rm="${i}" aria-label="삭제">${ic('x')}</button></div>`).join('') + `<button type="button" class="ph-add" id="qphAdd">${ic('img')}사진 찍기</button>`; };
+  drawPh();
+  $('#qph').addEventListener('click', e => { const rm = e.target.closest('[data-rm]'); if (rm) { photos.splice(+rm.dataset.rm, 1); drawPh(); } else if (e.target.closest('#qphAdd')) $('#qphf').click(); });
+  $('#qphf').addEventListener('change', async e => { for (const f of [...e.target.files]) { try { photos.push({ blob: await compressImage(f) }); } catch { toast('사진을 읽지 못했습니다', true); } } e.target.value = ''; drawPh(); });
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    $$('.fld.err', form).forEach(x => { x.classList.remove('err'); x.querySelector('.errm')?.remove(); });
+    const err = (k, msg) => { const el = form.querySelector(`[data-f="${k}"]`); el.classList.add('err'); el.insertAdjacentHTML('beforeend', `<span class="errm">${msg}</span>`); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+    const m = info();
+    if (!m) return err('moldNo', form.moldNo.value.trim() ? '금형 목록에 없는 Tool NO 입니다' : 'Tool NO를 입력하거나 QR을 스캔하세요');
+    if (!form.desc.value.trim() && !sel.dtype.length) return err('desc', '증상을 고르거나 상세 내용을 적어 주세요');
+    const now = Date.now(), id = uid(), photoIds = [];
+    for (const p of photos) { const pid = uid(); await DB.put('photos', { id: pid, moldId: m.id, reqId: id, blob: p.blob, createdAt: now }); photoIds.push(pid); }
+    const r = { id, moldId: m.id, moldNo: m.moldNo, at: now, requester: S.settings.user || '', requesterId: Sync.user?.id || '', urgency: form.urgency.value, machine: form.machine.value.trim(), dtype: sel.dtype, defectCav: form.defectCav.value.trim(), desc: form.desc.value.trim(), photoIds, status: 'open', createdAt: now, updatedAt: now };
+    await DB.put('requests', r); S.requests.push(r); S._reqSeen?.add(r.id);
+    await logEvent(m.id, 'request', `${urgL(r.urgency)} · ${[rcodeTxt('dtype', r.dtype, true), r.desc].filter(Boolean).join(' · ')}`.slice(0, 200));
+    updateBadges(); toast('정비 요청이 접수되었습니다'); navigator.vibrate?.(60);
+    go('#/request/' + id);
+  });
+}
+
+/* ----- list ----- */
+function viewRequests(v) {
+  setNav('#/requests', '정비 요청');
+  const tab = S.reqTab || 'active';
+  const list = S.requests.filter(r => tab === 'active' ? reqActive(r) : tab === 'done' ? !reqActive(r) : true)
+    .sort((a, b) => tab === 'active' ? (URG.findIndex(u => u.k === b.urgency) - URG.findIndex(u => u.k === a.urgency)) || (a.at - b.at) : b.at - a.at);
+  const nAct = S.requests.filter(reqActive).length;
+  v.innerHTML = `
+  <div class="pagehead"><div class="tt"><h2>정비 요청</h2><p>생산부가 QR로 요청한 금형 정비 목록입니다. 긴급한 요청이 위에 표시됩니다.</p></div>
+    <div class="act"><a class="btn pri" href="#/request/new">${ic('bell')}정비 요청하기</a></div></div>
+  <div class="tabs">${[['active', `처리 대기 (${nAct})`], ['done', '완료 · 반려'], ['all', '전체']].map(([k, l]) => `<a data-rtab="${k}" class="${tab === k ? 'on' : ''}">${l}</a>`).join('')}</div>
+  <div class="rqlist">${list.slice(0, 200).map(reqCardHtml).join('') || `<div class="card empty">${tab === 'active' ? '<b>처리 대기 중인 요청이 없습니다</b>생산 중 금형에 문제가 생기면 금형 QR을 스캔해 [정비 요청]을 누르세요.' : '요청 기록이 없습니다.'}</div>`}</div>`;
+  $$('[data-rtab]', v).forEach(a => a.onclick = () => { S.reqTab = a.dataset.rtab; viewRequests(v); });
+  bindReqActions(v);
+}
+function reqCardHtml(r) {
+  const m = moldById(r.moldId);
+  return `<div class="card rq rq-${r.status} urgc-${r.urgency}" data-req="${r.id}">
+    <div class="rq-h">${urgBadge(r.urgency)}${rqBadge(r.status)}<span class="mono mno">${esc(r.moldNo)}</span><span class="muted rq-nm">${esc(m?.name || '')}</span><time title="${fmtDT(r.at)}">${ago(r.at)}</time></div>
+    <div class="rq-b">${r.dtype?.length ? `<span class="tag">${esc(rcodeTxt('dtype', r.dtype, true))}</span>` : ''}${r.defectCav ? `<span class="tag">Cav ${esc(r.defectCav)}</span>` : ''}${r.machine ? `<span class="tag">설비 ${esc(r.machine)}</span>` : ''}${r.photoIds?.length ? `<span class="tag">${ic('img')}${r.photoIds.length}</span>` : ''}
+      ${r.desc ? `<div class="rq-d">${esc(r.desc)}</div>` : ''}</div>
+    <div class="rq-f"><span class="faint">요청 ${esc(r.requester || '-')}${r.acceptedBy ? ` · 접수 ${esc(r.acceptedBy)}` : ''}${r.doneBy ? ` · 완료 ${esc(r.doneBy)}` : ''}${r.rejectReason ? ` · 반려: ${esc(r.rejectReason)}` : ''}</span>
+      <div class="act">${reqActionsHtml(r, true)}</div></div></div>`;
+}
+function reqActionsHtml(r, small) {
+  const sm = small ? 'sm' : '', mine = r.requesterId && r.requesterId === Sync.user?.id || (!Sync.on && r.requester === S.settings.user);
+  const cancel = mine && r.status === 'open' ? `<button class="btn ${sm} ghost" data-rq="cancel" data-id="${r.id}">요청 취소</button>` : '';
+  if (!canMaint()) return r.status === 'done' && r.repairId ? `<a class="btn ${sm}" href="#/repair/${r.repairId}">수리 기록 보기</a>` : cancel;
+  if (r.status === 'open') return `<button class="btn ${sm} pri" data-rq="accept" data-id="${r.id}">접수</button><button class="btn ${sm}" data-rq="repair" data-id="${r.id}">${ic('wrench')}수리 기록 작성</button><button class="btn ${sm} ghost" data-rq="reject" data-id="${r.id}">반려</button>${cancel}`;
+  if (r.status === 'accepted') return `<button class="btn ${sm} pri" data-rq="repair" data-id="${r.id}">${ic('wrench')}수리 기록 작성 · 완료</button><button class="btn ${sm} ghost" data-rq="reject" data-id="${r.id}">반려</button>`;
+  if (r.status === 'done' && r.repairId) return `<a class="btn ${sm}" href="#/repair/${r.repairId}">수리 기록 보기</a>`;
+  return '';
+}
+function bindReqActions(root) {
+  root.onclick = async e => {
+    const b = e.target.closest('[data-rq]');
+    if (!b) { const c = e.target.closest('[data-req]'); if (c && !e.target.closest('a,button')) go('#/request/' + c.dataset.req); return; }
+    const r = S.requests.find(x => x.id === b.dataset.id); if (!r) return;
+    const k = b.dataset.rq;
+    if (k === 'accept') return reqAccept(r);
+    if (k === 'repair') { if (r.status === 'open') await reqAccept(r, true); return go(`#/repair/new?mold=${r.moldId}&req=${r.id}`); }
+    if (k === 'reject') return reqRejectDlg(r);
+    if (k === 'cancel') { if (!await confirmDlg('이 정비 요청을 취소할까요?', '요청 취소', true)) return; await reqClose(r, 'canceled'); toast('요청을 취소했습니다'); route(); }
+  };
+}
+async function saveReq(r) { r.updatedAt = Date.now(); await DB.put('requests', r); const i = S.requests.findIndex(x => x.id === r.id); if (i >= 0) S.requests[i] = r; else S.requests.push(r); updateBadges(); }
+/* accepting puts the mold in 'maint' (정비중); closing the request puts back the status it had */
+async function reqAccept(r, quiet) {
+  r.status = 'accepted'; r.acceptedBy = S.settings.user || ''; r.acceptedAt = Date.now();
+  const m = moldById(r.moldId);
+  if (m && m.status !== 'maint') { r.prevStatus = m.status; m.status = 'maint'; m.updatedAt = Date.now(); await DB.put('molds', m); await logEvent(m.id, 'status', `${stL(r.prevStatus)} → 정비중 (정비 요청 접수)`); }
+  await saveReq(r);
+  if (!quiet) { toast('접수했습니다 · 금형 상태가 정비중으로 바뀌었습니다'); route(); }
+}
+async function reqClose(r, status, extra = {}) {
+  Object.assign(r, { status, ...extra });
+  const m = moldById(r.moldId);
+  if (m && r.prevStatus && m.status === 'maint') { m.status = r.prevStatus; m.updatedAt = Date.now(); await DB.put('molds', m); await logEvent(m.id, 'status', `정비중 → ${stL(m.status)} (정비 요청 ${RQS[status]})`); }
+  await saveReq(r);
+}
+function reqRejectDlg(r) {
+  const md = modal({ title: '정비 요청 반려', body: `<form><label class="fld"><span>반려 사유</span><input name="why" placeholder="예) 금형 이상 없음 · 성형 조건 문제"></label><button hidden></button></form>`, foot: '<button class="btn" data-close>취소</button><button class="btn danger fill" data-ok>반려</button>' });
+  const f = md.querySelector('form');
+  const save = async () => { await reqClose(r, 'rejected', { rejectReason: f.why.value.trim(), doneBy: S.settings.user || '', doneAt: Date.now() }); md.close(); toast('반려했습니다'); route(); };
+  f.onsubmit = e => { e.preventDefault(); save(); }; md.querySelector('[data-ok]').onclick = save;
+}
+
+/* ----- detail ----- */
+async function viewRequest(v, r) {
+  setNav('#/requests', '정비 요청');
+  if (!r) { v.innerHTML = '<div class="card empty"><b>요청을 찾을 수 없습니다</b><br><a class="btn" href="#/requests">정비 요청 목록</a></div>'; return; }
+  const m = moldById(r.moldId);
+  const phs = (await Promise.all((r.photoIds || []).map(getPhoto))).filter(p => p?.blob).map(p => objUrl(p.blob));
+  const step = (on, label, who, t) => `<li class="${on ? 'on' : ''}"><b>${label}</b><span>${esc(who || '')}</span><time>${t ? fmtDT(t) : ''}</time></li>`;
+  v.innerHTML = `
+  <a class="back" href="#/requests">${ic('back')}정비 요청 목록</a>
+  <div class="dhead"><div class="tt"><div class="no mono">${esc(r.moldNo)}</div><div class="nm">${esc(m?.name || '')}</div><div class="bd">${urgBadge(r.urgency)}${rqBadge(r.status)}${m?.customer ? `<span class="badge plain">${esc(m.customer)}</span>` : ''}</div></div>
+    <div class="act">${reqActionsHtml(r, false)}${m ? `<a class="btn" href="#/mold/${m.id}">금형 상세</a>` : ''}</div></div>
+  <div class="dlay"><div class="dcol">
+    <section class="card"><div class="card-h"><h3>요청 내용</h3></div><dl class="dl">
+      <div><dt>증상</dt><dd>${esc(rcodeTxt('dtype', r.dtype)) || '-'}</dd></div><div><dt>불량 Cav</dt><dd>${esc(r.defectCav || '-')}</dd></div><div><dt>설비 (호기)</dt><dd>${esc(r.machine || '-')}</dd></div></dl>
+      ${r.desc ? `<div class="note">${esc(r.desc)}</div>` : ''}</section>
+    ${phs.length ? `<section class="card"><div class="card-h"><h3>사진</h3><span class="sub">${phs.length}장</span></div><div class="card-b"><div class="photos">${phs.map((u, i) => `<div class="ph"><img src="${u}" data-pv="${i}" alt=""></div>`).join('')}</div></div></section>` : ''}
+  </div><div class="aside dcol">
+    <section class="card"><div class="card-h"><h3>진행</h3></div><ul class="rqsteps">
+      ${step(true, '요청', r.requester, r.at)}${step(!!r.acceptedAt, '접수 · 정비중', r.acceptedBy, r.acceptedAt)}
+      ${r.status === 'rejected' ? step(true, '반려', [r.doneBy, r.rejectReason].filter(Boolean).join(' · '), r.doneAt) : r.status === 'canceled' ? step(true, '요청 취소', r.requester, r.updatedAt) : step(r.status === 'done', '완료', r.doneBy, r.doneAt)}</ul>
+      ${reqActive(r) ? `<div class="card-b faint" style="font-size:12.5px;border-top:1px solid var(--line)">요청 후 ${ago(r.at).replace(' 전', '')} 경과</div>` : ''}</section>
+  </div></div>`;
+  v.querySelectorAll('[data-pv]').forEach(img => img.onclick = () => viewPhoto(phs[+img.dataset.pv]));
+  bindReqActions(v);
+}
+
+/* ---------- install as a phone app (PWA) ---------- */
+const Install = {
+  evt: null,
+  ua: navigator.userAgent,
+  standalone: () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true,
+  ios() { return /iphone|ipad|ipod/i.test(this.ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); },
+  android() { return /android/i.test(this.ua); },
+  mobile() { return this.ios() || this.android(); },
+  kakao() { return /KAKAOTALK/i.test(this.ua); },
+  inApp() { return this.kakao() || /NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp/i.test(this.ua); },
+  /* the public https address the QR code should point to (config.js appUrl wins, e.g. when opened via start.bat) */
+  url() {
+    const c = String(CFG.appUrl || '').trim(); if (c) return c.replace(/index\.html$/, '');
+    return location.href.split('#')[0].split('?')[0].replace(/index\.html$/, '');
+  },
+  secure: () => location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname),
+  available() { return !this.standalone() && (!!this.evt || this.mobile() || this.inApp()); },
+  async start() {
+    if (this.standalone()) return toast('이미 앱으로 실행 중입니다');
+    if (this.inApp()) return this.inAppDlg();
+    if (this.evt) {
+      const e = this.evt; this.evt = null; e.prompt();
+      const r = await e.userChoice.catch(() => ({}));
+      if (r.outcome === 'accepted') toast('홈 화면에 앱이 설치되었습니다'); else this.evt = e;
+      return refreshInstallUI();
+    }
+    this.guideDlg();
+  },
+  openExternal() {
+    const u = this.url();
+    if (this.kakao()) location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(u);
+    else if (this.android()) location.href = `intent://${u.replace(/^https?:\/\//, '')}#Intent;scheme=https;package=com.android.chrome;end`;
+  },
+  inAppDlg() {
+    const md = modal({ title: '앱 설치', body: `<div class="inst-app"><p><b>${this.kakao() ? '카카오톡' : '앱'} 안의 브라우저에서는 설치할 수 없습니다.</b><br>${this.ios() ? '사파리(Safari)' : '크롬(Chrome)'}로 열어서 설치하세요.</p>
+      ${this.kakao() || this.android() ? `<button class="btn pri" data-ext style="width:100%;height:44px">${this.ios() ? '사파리' : '크롬'}로 열기</button>` : ''}
+      <p class="muted" style="font-size:12.5px;margin-top:12px">버튼이 동작하지 않으면 화면 ${this.ios() ? '오른쪽 아래 ⋯ 또는 공유' : '오른쪽 위 ⋮'} 메뉴에서 <b>'다른 브라우저로 열기'</b>를 누르세요.</p></div>`, foot: '<button class="btn" data-close>닫기</button>' });
+    md.querySelector('[data-ext]')?.addEventListener('click', () => this.openExternal());
+  },
+  guideDlg() { modal({ title: '휴대폰에 앱 설치', cls: 'wide', body: installHtml(true), foot: '<button class="btn" data-close>닫기</button>' }); bindInstall($('#modal-root').lastElementChild); },
+};
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); Install.evt = e; refreshInstallUI(); });
+window.addEventListener('appinstalled', () => { Install.evt = null; toast('홈 화면에 앱이 설치되었습니다'); refreshInstallUI(); });
+function refreshInstallUI() {
+  const show = Install.available();
+  $$('[data-install-btn]').forEach(b => b.hidden = !show);
+  const s = $('#instState'); if (s) s.innerHTML = installStateHtml();
+}
+const installStateHtml = () => Install.standalone() ? '<span class="pill upd">이 기기에 앱으로 설치되어 실행 중</span>'
+  : Install.evt ? '<span class="pill add">이 기기에 바로 설치할 수 있습니다</span>'
+  : Install.inApp() ? '<span class="pill skip">앱 안의 브라우저 — 크롬/사파리로 열어야 설치됩니다</span>'
+  : !Install.secure() ? '<span class="pill skip">이 주소는 http 라서 설치할 수 없습니다</span>' : '';
+const STEP_ICON = { share: '<svg viewBox="0 0 24 24" class="i"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>', dots: '<b style="font-size:16px;line-height:1">⋮</b>', plus: '<svg viewBox="0 0 24 24" class="i"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg>' };
+function installHtml(compact) {
+  const u = Install.url(), insecure = !/^https:/.test(u) && !/^http:\/\/(localhost|127\.0\.0\.1)/.test(u);
+  const mine = Install.ios() ? 'ios' : Install.android() ? 'android' : 'pc';
+  const QR = `      <section class="inst-qr"><div class="qr">${qrSvg(u, 2)}</div>
+        <div><b>다른 휴대폰에 설치</b><p class="muted">휴대폰 <b>기본 카메라</b>로 이 QR을 비추고 뜨는 주소를 누르세요. 열린 화면의 <b>[앱 설치]</b> 버튼으로 설치합니다.</p>
+        <div class="inst-url mono">${esc(u)}</div>
+        <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm" data-inst-copy>주소 복사</button>${navigator.share ? '<button class="btn sm" data-inst-share>카카오톡 등으로 보내기</button>' : ''}</div>
+        ${insecure ? '<div class="imp-warn">이 주소는 https 가 아니라서 휴대폰에서 설치 · 카메라 스캔이 되지 않습니다. GitHub Pages 주소를 <b>config.js</b> 의 <b>appUrl</b> 에 적어 두면 QR이 그 주소로 바뀝니다.</div>' : ''}</div></section>`;
+  const AND = `      <section class="inst-how ${mine === 'android' ? 'mine' : ''}"><h4>안드로이드 (삼성 · LG 등)</h4><ol>
+        <li><b>크롬</b> 또는 <b>삼성 인터넷</b>으로 주소를 엽니다</li>
+        <li>화면의 <b>[앱 설치]</b> 버튼을 누릅니다<br><span class="faint">버튼이 없으면 오른쪽 위 ${STEP_ICON.dots} 메뉴 → <b>'앱 설치'</b> 또는 <b>'홈 화면에 추가'</b></span></li>
+        <li>홈 화면에 생긴 <b>미래 금형관리</b> 아이콘으로 실행</li></ol></section>`;
+  const IOS = `      <section class="inst-how ${mine === 'ios' ? 'mine' : ''}"><h4>아이폰</h4><ol>
+        <li><b>사파리(Safari)</b>로 주소를 엽니다</li>
+        <li>아래쪽 <b>공유</b> 버튼 ${STEP_ICON.share} 을 누릅니다</li>
+        <li>목록에서 <b>'홈 화면에 추가'</b> ${STEP_ICON.plus} → 오른쪽 위 <b>[추가]</b></li></ol></section>`;
+  return `<div class="inst">
+    <div class="inst-top"><div id="instState">${installStateHtml()}</div>
+      ${!Install.standalone() && (Install.evt || Install.inApp()) ? `<button class="btn pri inst-go" data-inst-go>${ic('down')}이 ${Install.mobile() ? '휴대폰' : 'PC'}에 앱 설치</button>` : ''}</div>
+    <div class="inst-grid ${mine !== 'pc' ? 'phone' : ''}">
+      ${(mine === 'ios' ? [IOS, AND, QR] : mine === 'android' ? [AND, IOS, QR] : [QR, AND, IOS]).join('')}
+    </div>
+    ${compact ? '' : `<p class="muted inst-note">카카오톡으로 받은 링크를 누르면 카카오톡 안에서 열려 설치가 되지 않습니다. 이때 앱이 <b>'크롬/사파리로 열기'</b> 버튼을 보여 줍니다. 설치한 앱은 아이콘을 길게 누르면 <b>QR 스캔 · 수리 등록</b> 바로가기가 나옵니다.</p>`}
+  </div>`;
+}
+function bindInstall(root) {
+  root.querySelector('[data-inst-go]')?.addEventListener('click', () => Install.start());
+  root.querySelector('[data-inst-copy]')?.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(Install.url()); toast('주소를 복사했습니다'); }
+    catch { prompt('주소를 복사하세요', Install.url()); }
+  });
+  root.querySelector('[data-inst-share]')?.addEventListener('click', () => navigator.share({ title: '(주)미래 금형관리 시스템', text: '금형관리 앱 설치 주소입니다. 크롬/사파리로 열어 [앱 설치]를 누르세요.', url: Install.url() }).catch(() => {}));
+}
+function viewInstall(v) {
+  setNav('#/install', '휴대폰 앱 설치');
+  v.innerHTML = `<div class="pagehead"><div class="tt"><h2>휴대폰 앱 설치</h2><p>앱스토어 없이 이 주소에서 바로 홈 화면에 설치합니다. 설치하면 주소창 없이 앱처럼 열리고, 인터넷이 끊겨도 기록할 수 있습니다.</p></div></div>
+    <div class="card" style="padding:18px">${installHtml(false)}</div>`;
+  bindInstall(v);
+}
+
 /* ---------- global events ---------- */
 document.addEventListener('click', async e => {
   if (e.target.closest('[data-scan]')) { e.preventDefault(); return Scanner.open(); }
+  const ql = e.target.closest('[data-reqlink]'); if (ql) return go('#/request/' + ql.dataset.reqlink);
   const rl = e.target.closest('.rmini [data-rid]'); if (rl) return go(`#/repair/${rl.dataset.rid}${location.hash.startsWith('#/mold/') ? '?from=mold' : ''}`);
+  if (e.target.closest('[data-install-btn]')) { e.preventDefault(); return Install.start(); }
+  if (e.target.closest('[data-install-qr]')) { e.preventDefault(); return Install.mobile() || Install.evt ? Install.start() : Install.guideDlg(); }
   const a = e.target.closest('[data-act]'); if (!a) return;
   const act = a.dataset.act, id = a.dataset.id;
   switch (act) {
@@ -2724,6 +3248,8 @@ document.addEventListener('click', async e => {
     case 'wipe': return wipe();
     case 'rp-xlsx': return exportRepairsXlsx(repairFiltered()).catch(e => toast('엑셀을 만들지 못했습니다: ' + e.message, true));
     case 'rp-xls-in': return pickRepairImport();
+    case 'ref-xls': return pickRefImport(a.dataset.kind);
+    case 'ref-tpl': return refTemplate(a.dataset.kind).catch(e => toast('양식을 만들지 못했습니다: ' + e.message, true));
     case 'rp-unmold': S.rq.mold = ''; return go('#/repairs');
     case 'rc-del': { const c = a.dataset.cat; if (!await confirmDlg(`코드 ${S.rcodes[c][+a.dataset.i][0]} ${S.rcodes[c][+a.dataset.i][1]} 을(를) 삭제할까요?\n이미 등록된 기록에는 코드 번호만 남습니다.`, '삭제', true)) return; S.rcodes[c].splice(+a.dataset.i, 1); await saveRcodes(); return route(); }
     case 'logout': return Sync.logout();
@@ -2742,7 +3268,7 @@ window.addEventListener('hashchange', route);
 (async () => {
   try { await Sync.init(); await DB.open(); await loadAll(); }
   catch (e) { $('#view').innerHTML = `<div class="card empty"><b>저장소를 열 수 없습니다</b>${esc(e?.message || e)}</div>`; return; }
-  renderShell(); route(); Sync.start();
+  renderShell(); notifyRequests(true); route(); Sync.start();
   navigator.storage?.persist?.().catch(() => {});
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
