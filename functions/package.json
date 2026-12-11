@@ -1,0 +1,11 @@
+{
+  "name": "mirae-mold-functions",
+  "description": "(주)미래 금형관리 시스템 — 정비 요청 푸시 알림",
+  "private": true,
+  "main": "index.js",
+  "engines": { "node": "22" },
+  "dependencies": {
+    "firebase-admin": "^14.6.0",
+    "firebase-functions": "^7.4.0"
+  }
+}

@@ -21,7 +21,7 @@ service cloud.firestore {
       allow read: if isActive();
       allow create, update: if isActive()
         && request.resource.data.keys().hasOnly(['store', 'lid', 'data', 'deleted', 'by', 'updated'])
-        && request.resource.data.store in ['molds', 'equipment', 'locations', 'events', 'photos', 'repairs', 'kv']
+        && request.resource.data.store in ['molds', 'equipment', 'locations', 'events', 'photos', 'repairs', 'requests', 'kv']
         && request.resource.data.lid is string
         && request.resource.data.deleted is bool
         && (request.resource.data.data == null || request.resource.data.data is map)
@@ -60,6 +60,15 @@ service cloud.firestore {
       allow create: if isAdmin() || (bootstrapping() && request.resource.data.uid == request.auth.uid);
       allow update: if isAdmin();
       allow delete: if false;
+    }
+
+    // 푸시 알림을 받을 기기 (앱이 등록, 서버 함수만 읽음)
+    match /pushTokens/{token} {
+      allow read: if false;
+      allow create, update: if isActive()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'ua', 'updated']);
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
 
     // 최초 관리자 설정 여부

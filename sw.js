@@ -1,6 +1,6 @@
 /* (주)미래 금형관리 시스템 PWA Service Worker */
-const CACHE = 'mold-tracker-v8';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './config.js', './icon.svg', './icon-192.png', './icon-512.png', './logo.png', './vendor/qrcode.js', './vendor/jsQR.js', './vendor/xlsx.full.min.js', './vendor/firebase.js'];
+const CACHE = 'mold-tracker-v15';
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './config.js', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png', './logo.png', './vendor/qrcode.js', './vendor/jsQR.js', './vendor/xlsx.full.min.js', './vendor/firebase.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -47,4 +47,28 @@ self.addEventListener('fetch', e => {
       return hit || net;
     })
   );
+});
+
+// 정비 요청 알림을 누르면 앱을 열고 해당 요청으로 이동
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || './index.html', self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    for (const c of list) { if ('focus' in c) { c.navigate ? c.navigate(url) : null; return c.focus(); } }
+    return self.clients.openWindow(url);
+  }));
+});
+
+// 푸시 알림 (Firebase Cloud Messaging → Cloud Function notifyRequest)
+self.addEventListener('push', e => {
+  let p = {}; try { p = e.data ? e.data.json() : {}; } catch (_) {}
+  const d = p.data || p.notification || p;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    if (list.some(c => c.visibilityState === 'visible' && c.focused)) return; // 앱을 보고 있으면 앱 안에서 알려 줌
+    return self.registration.showNotification(d.title || '(주)미래 금형관리', {
+      body: d.body || '', icon: 'icon-192.png', badge: 'icon-192.png', tag: d.tag || undefined, renotify: !!d.tag,
+      requireInteraction: d.urgency === 'stop', vibrate: d.urgency === 'normal' ? [150] : [250, 120, 250, 120, 250],
+      data: { url: d.url || './index.html' },
+    });
+  }));
 });

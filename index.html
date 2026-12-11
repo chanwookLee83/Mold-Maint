@@ -310,7 +310,8 @@ select.ctl{padding-right:28px;appearance:none;background:#fff url("data:image/sv
 .sy{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px;background:var(--faint)}
 .sy.ok{background:#3fb37f} .sy.warn{background:#e0a030} .sy.err{background:#e5534b} .sy.busy{background:#6ea2e0;animation:pulse 1s ease-in-out infinite} .sy.off{background:#6b7886}
 @keyframes pulse{50%{opacity:.35}}
-.syline{color:#aab4bf;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.syline{display:block;color:#aab4bf;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.syfail{display:block;margin-top:4px;color:var(--warn)!important}
 .topsync{display:none;font-size:11.5px;color:var(--muted);white-space:nowrap;max-width:44vw;overflow:hidden;text-overflow:ellipsis}
 .login{position:fixed;inset:0;z-index:200;background:var(--side);display:flex;align-items:center;justify-content:center;padding:20px}
 .login-card{width:100%;max-width:360px;background:#fff;border-radius:12px;padding:28px 26px 22px;display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
@@ -781,6 +782,7 @@ async function loadAll() {
   [S.molds, S.equip, S.locs, S.repairs, S.requests] = await Promise.all([DB.all('molds'), DB.all('equipment'), DB.all('locations'), DB.all('repairs'), DB.all('requests')]);
   const rc = await DB.get('kv', 'repairCodes');
   S.rcodes = Object.fromEntries(RCAT.map(([k]) => [k, Array.isArray(rc?.[k]) ? rc[k] : RCODES_DEF[k].map(x => x.slice())]));
+  S.rcodes.dtype = S.rcodes.dtype.filter(([, l]) => !String(l).includes('코드표 확인 필요')); // broken entry from the original Excel code table
   S.equip.sort(sortCode); S.locs.sort(sortCode);
   const codes = await DB.get('kv', 'codes') || {};
   CODE_DEF.forEach(([k, , def]) => { S.codes[k] = Array.isArray(codes[k]) ? codes[k] : def.slice(); });
@@ -899,7 +901,7 @@ function renderShell() {
 }
 function updateFoot() {
   const f = $('#sideFoot'); if (!f) return;
-  f.innerHTML = `<div class="syline">${Sync.statusHtml()}</div>${esc(S.settings.company || '미래')}<br>${S.settings.user ? '사용자 ' + esc(S.settings.user) : '사용자 미설정'}`;
+  f.innerHTML = `<a class="syline" href="#/settings" title="${esc(Sync.err || '')}">${Sync.statusHtml()}</a>${esc(S.settings.company || '미래')}<br>${S.settings.user ? '사용자 ' + esc(S.settings.user) : '사용자 미설정'}`;
   const t = $('#syncDot'); if (t) { t.hidden = !Sync.on; t.innerHTML = Sync.statusHtml(); }
 }
 function setNav(key, title) {
@@ -1860,12 +1862,13 @@ async function viewSettings(v) {
   <div class="setgrid">
     ${Sync.on ? `<section class="card"><div class="card-h"><h3>서버 동기화</h3><span class="sub">${Sync.statusHtml()}</span></div>
       <div class="kvrow"><div class="w"><b>${esc(Sync.user?.name || '-')} <span class="mono muted" style="font-weight:400">${esc(Sync.user?.username || '')}</span></b><small>${Sync.isAdmin() ? '관리자' : '사용자'} · Firebase ${esc(CFG.firebase?.projectId || '')}</small></div><button class="btn" data-act="my-pw">비밀번호 변경</button><button class="btn" data-act="logout">로그아웃</button></div>
-      <div class="kvrow"><div class="w"><b>지금 동기화</b><small>${Sync.err ? '<span style="color:var(--danger)">' + esc(Sync.err) + '</span>' : '변경 내용은 자동으로 주고받습니다. 화면이 최신이 아닐 때 눌러 주세요.'}</small></div><button class="btn" data-act="sync-now">동기화</button></div>
+      <div class="kvrow"><div class="w"><b>지금 동기화</b><small>${Sync.err ? '<span style="color:var(--danger)">' + esc(Sync.err) + '</span>' : '변경 내용은 자동으로 주고받습니다. 화면이 최신이 아닐 때 눌러 주세요.'}</small>
+        ${Sync.fails?.length ? `<small class="syfail">대기 중: ${esc(Object.entries(Sync.fails.reduce((a, f) => (a[STORE_L[f.store] || f.store] = (a[STORE_L[f.store] || f.store] || 0) + 1, a), {})).map(([k, n]) => `${k} ${n}건`).join(', '))} · 오류 코드 ${esc([...new Set(Sync.fails.map(f => f.code || '-'))].join(', '))}</small>` : ''}</div><button class="btn" data-act="sync-now">동기화</button></div>
       ${Sync.isAdmin() ? `<div class="kvrow"><div class="w"><b>사용자 관리</b><small>직원 계정 추가 · 사용 중지 · 비밀번호 초기화</small></div><a class="btn" href="#/users">${ic('user')}열기</a></div>` : ''}
     </section>` : ''}
     <section class="card"><div class="card-h"><h3>휴대폰 앱</h3><span class="sub">${Install.standalone() ? '앱으로 실행 중' : ''}</span></div>
       <div class="kvrow"><div class="w"><b>앱 설치 · 설치 QR</b><small>휴대폰 홈 화면에 앱으로 설치하고, 다른 직원 휴대폰용 설치 QR을 보여 줍니다</small></div><a class="btn" href="#/install">${ic('down')}열기</a></div>
-      <div class="kvrow"><div class="w"><b>새 정비 요청 알림</b><small>앱이 뒤에 있을 때도 이 기기에 알림을 띄웁니다 (앱을 완전히 닫으면 오지 않음)</small></div><label class="row" style="cursor:pointer;gap:6px"><input type="checkbox" class="cbx" id="reqNotify" ${S.settings.reqNotify && 'Notification' in window && Notification.permission === 'granted' ? 'checked' : ''}>받기</label></div></section>
+      ${Sync.on ? (() => { const why = Push.why(); return `<div class="kvrow"><div class="w"><b>푸시 알림 (이 기기)</b><small>${canMaint() ? '새 정비 요청이 들어오면' : '내 정비 요청이 접수 · 완료 · 반려되면'} 앱을 닫아 두어도 알림이 옵니다${why ? `<br><span style="color:var(--warn)">${esc(why)}</span>` : ''}</small></div><label class="row" style="cursor:pointer;gap:6px"><input type="checkbox" class="cbx" id="pushOn" ${Push.on() ? 'checked' : ''} ${why ? 'disabled' : ''}>받기</label></div>`; })() : ''}</section>
     <section class="card"><div class="card-h"><h3>기본 설정</h3></div><form class="card-b" id="sf" autocomplete="off"><div class="fgrid" style="grid-template-columns:1fr">
       <label class="fld"><span>회사명</span><input name="company" value="${esc(S.settings.company)}" placeholder="QR 라벨 상단에 표시"></label>
       <label class="fld"><span>사용자 이름</span><input name="user" value="${esc(S.settings.user)}" placeholder="이력에 작업자로 기록" ${Sync.on ? 'disabled' : ''}><small>${Sync.on ? '로그인한 계정 이름이 사용됩니다. 변경은 관리자에게 요청하세요.' : '등록 화면의 담당자 기본값으로도 사용됩니다.'}</small></label>
@@ -1880,14 +1883,7 @@ async function viewSettings(v) {
     </section>
   </div>
   <input type="file" id="bkFile" accept=".json,application/json" hidden>`;
-  $('#reqNotify')?.addEventListener('change', async e => {
-    if (e.target.checked) {
-      if (!('Notification' in window)) { e.target.checked = false; return toast('이 브라우저는 알림을 지원하지 않습니다. 홈 화면에 앱으로 설치하면 사용할 수 있습니다.', true); }
-      const p = await Notification.requestPermission().catch(() => 'denied');
-      if (p !== 'granted') { e.target.checked = false; return toast('알림 권한이 거부되었습니다. 브라우저 설정에서 허용하세요.', true); }
-    }
-    S.settings.reqNotify = e.target.checked; await saveSettings(); toast(e.target.checked ? '새 정비 요청 알림을 받습니다' : '알림을 끕니다');
-  });
+  $('#pushOn')?.addEventListener('change', e => { e.target.disabled = true; Push.toggle(e.target.checked); });
   $('#sf').onsubmit = async e => { e.preventDefault(); const fd = new FormData(e.target); S.settings.company = String(fd.get('company')).trim() || '미래'; if (!Sync.on) S.settings.user = String(fd.get('user')).trim(); await saveSettings(); updateFoot(); toast('저장되었습니다'); };
   $('#bkFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) restore(f); };
 }
@@ -1954,7 +1950,7 @@ async function wipe() {
    A record: { id, moldId, moldNo, date, partNo, qty, qtyTotal, prodEnd, repairEnd, reason[], pm[], isPM,
                area[], dtype[], defectCav, cavBefore, cavAfter, cause, fix[], parts, work, hours, worker, requester } */
 const RCAT = [['reason', '정비 사유'], ['pm', 'PM 내용'], ['area', '불량 부위 (Defect Area)'], ['dtype', '불량 유형 (Defect Type)'], ['fix', '문제 해결']];
-const RCODES_DEF = {"area":[["00","NO PROBLEM"],["01","BOLT/NUT"],["02","BOSS"],["03","CIRCUIT WALL(내벽)"],["04","EDGE(모서리)"],["05","GATE"],["06","HINGE"],["07","HOLE"],["08","INNER RIB"],["09","INNER SURFACE(내부)"],["10","INTAGLIO(음각)"],["11","LANCE"],["12","LEVER"],["13","OTHERS LOCKING AREA"],["14","LOCKING EAR(고리)"],["15","LOCKING LEG(턱)"],["16","LOGO TYPE(MARK)"],["17","OUTER RIB"],["18","OUTER SURFACE(외부)"],["19","RELIEVO(양각)"],["20","SIDE AREA(측면)"],["21","WINDOW"],["22","WRONG"],["23","HSG"],["24","ASSY"],["25","PIN,TAB"],["26","RUBBER"],["27","SPRING"],["28","LABEL"],["29","STOPPER"],["30","NOTCH"]],"dtype":[["00","SPEC"],["01","BROKEN(파손)"],["02","(코드표 확인 필요 — 원본: 시댁, 친구,친정)"],["03","FLOW MARK(흐림자국)"],["04","BUBBLE(기포)"],["05","BURNT(과열)"],["06","CONTAMINATION(이물질)"],["07","MIXED(타품섞임)"],["08","CORE BROKEN(추가성형)"],["09","CORE MIS ASS'Y(조립불량)"],["10","CRACK(갈라짐)"],["11","DAMAGE(손상)"],["12","MOISTRUING(가습)"],["13","DEFORM(변형)"],["14","DIMENSION(치수)"],["15","DIRTY(오염)"],["16","FLASH/BURR"],["17","DISCOLOR(변색)"],["18","EJECT MARK(취출자옥)"],["19","FOLDED(굴곡,주름)"],["20","OTHER MAT'L(재료오류)"],["21","OTHER P/N(PIN오류)"],["22","PIN HOLE(미세구멍)"],["23","QTY SHORTAGE(수량부족)"],["24","SCRATCH(긁힘)"],["25","SHORT SHOT(미성형)"],["26","SILVER STREAK(은줄)"],["27","SINK(DENTED)함몰"],["28","TORN(뜯김)"],["29","WARPAGE(BENTED)휨"],["30","WATERPROOFING(방수)"],["31","WELDING(갈라짐)"],["32","LOCKING 불량"],["33","LABEL 불량"],["34","DESIGN CHANGE"],["35","CERTIFICATE(성적서불량)"],["36","POOR PACKING"],["37","INSERTION FORCE(삽입력 불량)"],["38","RETENTION FORCE(보유력 불량)"],["39","녹 RUSTY"],["40","MARKING 불량"],["41","누락 MISSING"],["42","CUTTING 불량"],["43","MISS ASS'Y"],["44","PRINTING DEFECT(인쇄불량)"]],"fix":[["01","릴리프-AL"],["02","AIR VENT-AV"],["03","제품제거-BZ"],["04","CORE 분할-CB"],["05","CHANGE-CH"],["06","CLEANING-CL"],["07","방전가공-ED"],["08","재조립-JA"],["09","재가공-JG"],["10","LASER-LA"],["11","MODIFY-MO"],["12","기타-O"],["13","성형부 가공-SG"],["14","SHIM 부착-SH"],["15","수지 제거-SZ"],["16","턱 가공-TG"]],"reason":[["01","일반정비"],["02","고질적인 문제"],["03","Setup NG 항목"],["04","E/C"],["05","기타(REPAIR,D/C변경,제품박힘:)"]],"pm":[["01","IMPROVEMENT"],["02","MODIFY"],["03","CLEANING"],["04","QUALITY"],["05","CONVERSION"]]};
+const RCODES_DEF = {"area":[["00","NO PROBLEM"],["01","BOLT/NUT"],["02","BOSS"],["03","CIRCUIT WALL(내벽)"],["04","EDGE(모서리)"],["05","GATE"],["06","HINGE"],["07","HOLE"],["08","INNER RIB"],["09","INNER SURFACE(내부)"],["10","INTAGLIO(음각)"],["11","LANCE"],["12","LEVER"],["13","OTHERS LOCKING AREA"],["14","LOCKING EAR(고리)"],["15","LOCKING LEG(턱)"],["16","LOGO TYPE(MARK)"],["17","OUTER RIB"],["18","OUTER SURFACE(외부)"],["19","RELIEVO(양각)"],["20","SIDE AREA(측면)"],["21","WINDOW"],["22","WRONG"],["23","HSG"],["24","ASSY"],["25","PIN,TAB"],["26","RUBBER"],["27","SPRING"],["28","LABEL"],["29","STOPPER"],["30","NOTCH"]],"dtype":[["00","SPEC"],["01","BROKEN(파손)"],["03","FLOW MARK(흐림자국)"],["04","BUBBLE(기포)"],["05","BURNT(과열)"],["06","CONTAMINATION(이물질)"],["07","MIXED(타품섞임)"],["08","CORE BROKEN(추가성형)"],["09","CORE MIS ASS'Y(조립불량)"],["10","CRACK(갈라짐)"],["11","DAMAGE(손상)"],["12","MOISTRUING(가습)"],["13","DEFORM(변형)"],["14","DIMENSION(치수)"],["15","DIRTY(오염)"],["16","FLASH/BURR"],["17","DISCOLOR(변색)"],["18","EJECT MARK(취출자옥)"],["19","FOLDED(굴곡,주름)"],["20","OTHER MAT'L(재료오류)"],["21","OTHER P/N(PIN오류)"],["22","PIN HOLE(미세구멍)"],["23","QTY SHORTAGE(수량부족)"],["24","SCRATCH(긁힘)"],["25","SHORT SHOT(미성형)"],["26","SILVER STREAK(은줄)"],["27","SINK(DENTED)함몰"],["28","TORN(뜯김)"],["29","WARPAGE(BENTED)휨"],["30","WATERPROOFING(방수)"],["31","WELDING(갈라짐)"],["32","LOCKING 불량"],["33","LABEL 불량"],["34","DESIGN CHANGE"],["35","CERTIFICATE(성적서불량)"],["36","POOR PACKING"],["37","INSERTION FORCE(삽입력 불량)"],["38","RETENTION FORCE(보유력 불량)"],["39","녹 RUSTY"],["40","MARKING 불량"],["41","누락 MISSING"],["42","CUTTING 불량"],["43","MISS ASS'Y"],["44","PRINTING DEFECT(인쇄불량)"]],"fix":[["01","릴리프-AL"],["02","AIR VENT-AV"],["03","제품제거-BZ"],["04","CORE 분할-CB"],["05","CHANGE-CH"],["06","CLEANING-CL"],["07","방전가공-ED"],["08","재조립-JA"],["09","재가공-JG"],["10","LASER-LA"],["11","MODIFY-MO"],["12","기타-O"],["13","성형부 가공-SG"],["14","SHIM 부착-SH"],["15","수지 제거-SZ"],["16","턱 가공-TG"]],"reason":[["01","일반정비"],["02","고질적인 문제"],["03","Setup NG 항목"],["04","E/C"],["05","기타(REPAIR,D/C변경,제품박힘:)"]],"pm":[["01","IMPROVEMENT"],["02","MODIFY"],["03","CLEANING"],["04","QUALITY"],["05","CONVERSION"]]};
 const rcodeL = (cat, c) => ((S.rcodes[cat] || []).find(x => x[0] === c) || [])[1] || '';
 const rcodeTxt = (cat, arr, short) => (arr || []).map(c => { const l = rcodeL(cat, c); return l ? (short ? l : `${c} ${l}`) : c; }).join(', ');
 const saveRcodes = () => DB.put('kv', S.rcodes, 'repairCodes');
@@ -2505,6 +2501,17 @@ const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeo
 const mkEmail = un => `${un}.${Date.now().toString(36)}@${EMAIL_DOMAIN}`;
 const fbMsg = e => ({ 'auth/invalid-credential': '아이디 또는 비밀번호가 맞지 않습니다.', 'auth/wrong-password': '아이디 또는 비밀번호가 맞지 않습니다.', 'auth/too-many-requests': '로그인 시도가 너무 많습니다. 잠시 후 다시 시도하세요.', 'auth/network-request-failed': '서버에 연결할 수 없습니다. 인터넷 연결을 확인하세요.', 'auth/weak-password': '비밀번호는 8자 이상이어야 합니다.', 'permission-denied': '권한이 없습니다.', unavailable: '서버에 연결할 수 없습니다.' }[e?.code] || e?.message || String(e));
 
+const STORE_L = { molds: '금형', repairs: '수리 기록', requests: '정비 요청', photos: '사진', events: '이력', equipment: '설비', locations: '보관 위치', kv: '설정 · 코드표' };
+/* turn Firestore error codes into what the person has to do about it */
+function syncDiag(code, stores = []) {
+  const what = stores.length ? `(${stores.map(x => STORE_L[x] || x).join(', ')}) ` : '';
+  if (code === 'permission-denied') return `서버가 저장을 거부했습니다 ${what}— Firebase 보안 규칙이 최신이 아닙니다. Firebase 콘솔 → Firestore Database → 규칙 탭에 최신 firestore.rules 내용을 붙여 넣고 [게시]하세요.`;
+  if (code === 'resource-exhausted') return '오늘의 무료 사용량 한도를 넘었습니다 (매일 오후 4~5시에 초기화). Firebase 콘솔에서 Blaze 요금제로 바꾸면 바로 풀립니다.';
+  if (code === 'unauthenticated') return '로그인이 만료되었습니다. 로그아웃 후 다시 로그인하세요.';
+  if (code === 'not-found' || code === 'failed-precondition') return 'Firestore 데이터베이스를 찾을 수 없습니다. Firebase 콘솔에서 (default) 데이터베이스가 만들어졌는지 확인하세요.';
+  if (code === 'invalid-argument') return `저장할 수 없는 형식의 데이터가 있습니다 ${what}— 개발 담당자에게 알려 주세요.`;
+  return '';
+}
 const Sync = {
   on: false, F: null, app: null, auth: null, db: null, fbUser: null, user: null,
   state: 'off', err: '', pending: 0, last: 0, running: false, again: false, t: 0,
@@ -2538,7 +2545,7 @@ const Sync = {
     this.watchMe();
     this.listen();
     clearInterval(this.iv); this.iv = setInterval(() => this.run(), 60000);
-    this.run();
+    this.run(); Push.refresh();
   },
   setUser(uid, d) {
     this.user = { id: uid, username: d.username, name: d.name || d.username, role: d.role || 'user', dept: d.dept || '' };
@@ -2594,6 +2601,7 @@ const Sync = {
   async logout() {
     const n = await this.count();
     if (n && !await confirmDlg(`아직 서버에 보내지 못한 변경 ${n}건이 있습니다.\n로그아웃해도 이 기기에 남아 있다가 다음 로그인 때 전송됩니다.`, '로그아웃')) return;
+    await Push.disable(); // this phone should stop getting the previous user's notifications
     await this.expire('');
   },
   showLogin(msg = '') {
@@ -2651,7 +2659,8 @@ const Sync = {
     }, err => {
       console.warn('listen', err);
       if (err.code === 'permission-denied') return this.checkActive();
-      this.state = 'error'; this.err = fbMsg(err); updateFoot();
+      const msg = syncDiag(err.code) || fbMsg(err); if (msg !== this.err) toast(msg, true);
+      this.state = 'error'; this.err = msg; updateFoot();
       setTimeout(() => { if (this.user) this.listen(); }, 20000);
     });
   },
@@ -2664,7 +2673,7 @@ const Sync = {
       if (mx) { this.cursor = { s: mx.seconds, ns: mx.nanoseconds }; await DB.putRaw('kv', this.cursor, 'syncCursor'); }
       if (n) await this.changed();
     }
-    this.progress = ''; this.last = Date.now(); if (this.state !== 'offline' && !this.running) this.state = 'idle'; updateFoot();
+    this.progress = ''; this.last = Date.now(); if (this.state === 'busy' && !this.running) this.state = 'idle'; updateFoot(); // keep 'error' / 'offline' until a push succeeds
   },
   async apply(items) {
     const pend = new Set(await DB.tx('outbox', 'readonly', st => st.getAllKeys()));
@@ -2708,7 +2717,12 @@ const Sync = {
     try {
       if (navigator.onLine === false) throw offlineErr();
       await this.push(); this.state = 'idle'; this.err = ''; this.last = Date.now();
-    } catch (e) { console.warn('sync', e); this.state = e.offline ? 'offline' : 'error'; this.err = e.offline ? '' : fbMsg(e); }
+    } catch (e) {
+      console.warn('sync', e); this.state = e.offline ? 'offline' : 'error';
+      const msg = e.offline ? '' : e.diag || syncDiag(e.code) || fbMsg(e);
+      if (msg && msg !== this.err) toast(msg, true);
+      this.err = msg;
+    }
     finally {
       this.running = false; this.pending = await this.count().catch(() => 0); updateFoot();
       if (this.again) { this.again = false; this.kick(50); }
@@ -2722,7 +2736,7 @@ const Sync = {
     for (const it of items) { if (it.store === 'photos') chunks.push([it]); else { cur.push(it); if (cur.length >= 100) { chunks.push(cur); cur = []; } } }
     if (cur.length) chunks.push(cur);
     let done = 0; const fails = [];
-    const fail = (it, e) => { fails.push(it.k + ': ' + fbMsg(e)); if (e.code === 'permission-denied') this.checkActive(); };
+    const fail = (it, e) => { fails.push({ k: it.k, store: it.store, code: e.code || '', msg: e.message || String(e) }); };
     try {
       for (const ch of chunks) {
         try { await this.pushBatch(ch); }
@@ -2735,7 +2749,14 @@ const Sync = {
         if (items.length > 20) { this.progress = `서버로 보내는 중 ${nf(done)}/${nf(items.length)}`; updateFoot(); }
       }
     } finally { this.progress = ''; }
-    if (fails.length) { console.warn('push failed', fails); throw new Error(`${fails.length}건 전송 실패`); }
+    this.fails = fails;
+    if (fails.length) {
+      console.warn('push failed', fails);
+      const byCode = {}; fails.forEach(f => (byCode[f.code] = byCode[f.code] || new Set()).add(f.store));
+      const [code, stores] = Object.entries(byCode).sort((a, b) => b[1].size - a[1].size)[0];
+      if (code === 'permission-denied') this.checkActive();
+      throw Object.assign(new Error(`${fails.length}건 전송 실패`), { diag: `${fails.length}건 전송 실패 · ${syncDiag(code, [...stores]) || fails[0].msg}` });
+    }
   },
   async pushBatch(items) {
     const F = this.F, b = F.writeBatch(this.db);
@@ -2967,8 +2988,6 @@ function notifyRequests(first) {
     const title = `정비 요청${r.urgency !== 'normal' ? ' · ' + urgL(r.urgency) : ''} — ${r.moldNo}`, body = [r.requester, rcodeTxt('dtype', r.dtype, true), r.desc].filter(Boolean).join(' · ');
     toast(`${title} (${r.requester || ''})`);
     navigator.vibrate?.(r.urgency === 'normal' ? 120 : [200, 100, 200]);
-    if (document.hidden && S.settings.reqNotify && 'Notification' in window && Notification.permission === 'granted')
-      navigator.serviceWorker?.ready.then(sw => sw.showNotification(title, { body, icon: 'icon-192.png', badge: 'icon-192.png', tag: 'req-' + r.id, data: { url: './index.html#/request/' + r.id } })).catch(() => {});
   }
 }
 
@@ -3037,6 +3056,7 @@ function viewRequests(v) {
   v.innerHTML = `
   <div class="pagehead"><div class="tt"><h2>정비 요청</h2><p>생산부가 QR로 요청한 금형 정비 목록입니다. 긴급한 요청이 위에 표시됩니다.</p></div>
     <div class="act"><a class="btn pri" href="#/request/new">${ic('bell')}정비 요청하기</a></div></div>
+  ${Sync.on && !Push.on() && !Push.why() ? `<div class="lbl-note">${ic('bell')}<span><b>푸시 알림</b>을 켜면 앱을 닫아 두어도 ${canMaint() ? '새 정비 요청' : '내 요청의 접수 · 완료'}를 바로 알려 드립니다.</span><button class="btn sm pri" data-act="push-on">알림 켜기</button></div>` : ''}
   <div class="tabs">${[['active', `처리 대기 (${nAct})`], ['done', '완료 · 반려'], ['all', '전체']].map(([k, l]) => `<a data-rtab="${k}" class="${tab === k ? 'on' : ''}">${l}</a>`).join('')}</div>
   <div class="rqlist">${list.slice(0, 200).map(reqCardHtml).join('') || `<div class="card empty">${tab === 'active' ? '<b>처리 대기 중인 요청이 없습니다</b>생산 중 금형에 문제가 생기면 금형 QR을 스캔해 [정비 요청]을 누르세요.' : '요청 기록이 없습니다.'}</div>`}</div>`;
   $$('[data-rtab]', v).forEach(a => a.onclick = () => { S.reqTab = a.dataset.rtab; viewRequests(v); });
@@ -3119,6 +3139,61 @@ async function viewRequest(v, r) {
   v.querySelectorAll('[data-pv]').forEach(img => img.onclick = () => viewPhoto(phs[+img.dataset.pv]));
   bindReqActions(v);
 }
+
+/* ---------- push notifications (Firebase Cloud Messaging) ----------
+   The phone registers a push token in pushTokens/{token}; the Cloud Function `notifyRequest`
+   sends new requests to the maintenance team and progress updates to the requester. */
+const Push = {
+  key: 'mirae.pushToken',
+  /* why push cannot be used on this device ('' = it can) */
+  why() {
+    if (!Sync.on || !Sync.F) return '서버(Firebase)에 연결된 경우에만 사용할 수 있습니다';
+    if (!CFG.vapidKey) return 'config.js 에 vapidKey 가 아직 없습니다 (관리자 설정 필요)';
+    if (location.protocol === 'file:' || !window.isSecureContext || !('serviceWorker' in navigator)) return 'https 주소(GitHub Pages)로 연 앱에서만 사용할 수 있습니다';
+    if (Install.ios() && !Install.standalone()) return '아이폰은 홈 화면에 앱으로 설치한 뒤 켤 수 있습니다 (iOS 16.4 이상)';
+    if (!('Notification' in window) || !('PushManager' in window)) return '이 브라우저는 푸시 알림을 지원하지 않습니다';
+    return '';
+  },
+  on() { return !!localStorage.getItem(this.key) && 'Notification' in window && Notification.permission === 'granted'; },
+  async token() {
+    const F = Sync.F;
+    if (!(await F.messagingSupported().catch(() => false))) throw new Error('이 브라우저는 푸시 알림을 지원하지 않습니다');
+    const reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
+    this.msg = this.msg || F.getMessaging(Sync.app);
+    return F.getToken(this.msg, { vapidKey: CFG.vapidKey, serviceWorkerRegistration: reg });
+  },
+  async save(t) {
+    const F = Sync.F, old = localStorage.getItem(this.key);
+    await F.setDoc(Sync.ref('pushTokens', t), { uid: Sync.user.id, ua: navigator.userAgent.slice(0, 200), updated: F.serverTimestamp() });
+    if (old && old !== t) await F.deleteDoc(Sync.ref('pushTokens', old)).catch(() => {});
+    localStorage.setItem(this.key, t); localStorage.setItem('mirae.pushAt', String(Date.now()));
+  },
+  async enable() {
+    const why = this.why(); if (why) throw new Error(why);
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') throw new Error('알림 권한이 거부되었습니다. 휴대폰(브라우저) 설정에서 이 앱의 알림을 허용하세요.');
+    const t = await this.token(); if (!t) throw new Error('푸시 등록에 실패했습니다');
+    await this.save(t);
+  },
+  async disable() {
+    const F = Sync.F, t = localStorage.getItem(this.key);
+    localStorage.removeItem(this.key);
+    if (!t || !F) return;
+    await F.deleteDoc(Sync.ref('pushTokens', t)).catch(() => {});
+    try { this.msg = this.msg || F.getMessaging(Sync.app); await F.deleteToken(this.msg); } catch {}
+  },
+  /* tokens can change; re-register every few days while the app is used */
+  async refresh() {
+    if (!localStorage.getItem(this.key) || this.why() || Notification.permission !== 'granted') return;
+    if (Date.now() - (+localStorage.getItem('mirae.pushAt') || 0) < 3 * 864e5) return;
+    try { const t = await this.token(); if (t) await this.save(t); } catch (e) { console.warn('push refresh', e); }
+  },
+  async toggle(on) {
+    try { if (on) { await this.enable(); toast(canMaint() ? '푸시 알림을 켰습니다 · 새 정비 요청이 오면 알려 드립니다' : '푸시 알림을 켰습니다 · 내 요청이 접수 · 완료되면 알려 드립니다'); } else { await this.disable(); toast('푸시 알림을 껐습니다'); } }
+    catch (e) { toast(e.message, true); }
+    route();
+  },
+};
 
 /* ---------- install as a phone app (PWA) ---------- */
 const Install = {
@@ -3253,6 +3328,7 @@ document.addEventListener('click', async e => {
     case 'rp-unmold': S.rq.mold = ''; return go('#/repairs');
     case 'rc-del': { const c = a.dataset.cat; if (!await confirmDlg(`코드 ${S.rcodes[c][+a.dataset.i][0]} ${S.rcodes[c][+a.dataset.i][1]} 을(를) 삭제할까요?\n이미 등록된 기록에는 코드 번호만 남습니다.`, '삭제', true)) return; S.rcodes[c].splice(+a.dataset.i, 1); await saveRcodes(); return route(); }
     case 'logout': return Sync.logout();
+    case 'push-on': return Push.toggle(true);
     case 'my-pw': return myPwDlg();
     case 'sync-now': Sync.listen(); await Sync.run(); return route();
   }
