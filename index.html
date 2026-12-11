@@ -351,7 +351,7 @@ select.ctl{padding-right:28px;appearance:none;background:#fff url("data:image/sv
 .rmini .d{color:var(--muted);font-size:12.5px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* inline suggestions */
 .sugwrap{position:relative;flex:1;min-width:0}
-.sugwrap>input{width:100%}
+.sugwrap>input{width:100%;scroll-margin-top:76px} /* stay below the sticky top bar when scrolled into view */
 .sug{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:60;background:#fff;border:1px solid var(--line2);border-radius:8px;box-shadow:0 8px 24px rgba(18,28,39,.16);max-height:300px;overflow:auto;padding:4px}
 .sug button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;text-align:left;border:0;background:transparent;padding:8px 10px;border-radius:6px;cursor:pointer;font:inherit}
 .sug button b{font-size:14px}
@@ -578,10 +578,12 @@ select.ctl{padding-right:28px;appearance:none;background:#fff url("data:image/sv
 <div id="toast"></div>
 <div id="print-root"></div>
 
-<script src="config.js"></script>
-<script src="vendor/qrcode.js"></script>
+<script src="config.js?v=16"></script>
+<script src="vendor/qrcode.js?v=16"></script>
 <script>
 'use strict';
+const APPV = '16'; // keep in step with CACHE in sw.js
+const vsrc = f => `${f}?v=${APPV}`;
 /* ---------- helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -1484,7 +1486,7 @@ const Scanner = {
     if (!md.isConnected) return this.stop();
     const video = md.querySelector('video'); video.srcObject = this.stream; await video.play().catch(() => {});
     if (!this.det && 'BarcodeDetector' in window) { try { const f = await BarcodeDetector.getSupportedFormats(); if (f.includes('qr_code')) this.det = new BarcodeDetector({ formats: ['qr_code'] }); } catch {} }
-    if (!this.det) { try { await loadScript('vendor/jsQR.js'); } catch { msg('QR 인식 모듈을 불러오지 못했습니다'); return; } }
+    if (!this.det) { try { await loadScript(vsrc('vendor/jsQR.js')); } catch { msg('QR 인식 모듈을 불러오지 못했습니다'); return; } }
     msg('금형에 부착된 QR 코드를 사각형 안에 맞춰 주세요');
     const cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true });
     const tick = async () => {
@@ -1605,7 +1607,7 @@ function cDate(c) {
 
 /* read a workbook; CSV is decoded here so EUC-KR files from older Excel work too */
 async function readBook(file) {
-  await loadScript('vendor/xlsx.full.min.js');
+  await loadScript(vsrc('vendor/xlsx.full.min.js'));
   const buf = await file.arrayBuffer();
   if (/\.(csv|tsv|txt)$/i.test(file.name)) {
     let text; try { text = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch { text = new TextDecoder('euc-kr').decode(buf); }
@@ -2399,7 +2401,7 @@ function pickRefImport(kind) {
   i.click();
 }
 async function refTemplate(kind) {
-  const cfg = REF_IMP[kind]; await loadScript('vendor/xlsx.full.min.js');
+  const cfg = REF_IMP[kind]; await loadScript(vsrc('vendor/xlsx.full.min.js'));
   const ws = XLSX.utils.aoa_to_sheet([cfg.fields.map(f => f[1]), ...cfg.sample]);
   ws['!cols'] = cfg.fields.map(() => ({ wch: 18 }));
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, cfg.title);
@@ -2467,7 +2469,7 @@ async function openRefImport(kind, file) {
 
 /* ----- Excel export in the original record layout ----- */
 async function exportRepairsXlsx(list) {
-  await loadScript('vendor/xlsx.full.min.js');
+  await loadScript(vsrc('vendor/xlsx.full.min.js'));
   const head = ['Date', 'Tool NO', 'Part NO', 'DESCRIPTION', '생산량', '생산량 누적', 'PM내용', '정비 사유', 'Defect Area', 'Defect Type', '불량 Cav', 'No of Cav.(전)', 'No of Cav.(후)', '원인 및 문제점', '문제 해결', '부품 P/N', '작업내용', '정비 시간(H)', '정비 담당자', '정비 의뢰자', 'PM 실시', '생산종료일시', '수리종료일시', '정지시간(분)'];
   const d = s => s ? new Date(s.length <= 10 ? s + 'T00:00' : s) : '';
   const rows = list.map(r => { const m = moldById(r.moldId); return [d(r.date), r.moldNo, r.partNo || '', m?.name || '', r.qty ?? '', r.qtyTotal ?? '', (r.pm || []).join(','), (r.reason || []).join(','), (r.area || []).join(','), (r.dtype || []).join(','), r.defectCav || '', r.cavBefore || '', r.cavAfter || '', r.cause || '', (r.fix || []).join(','), r.parts || '', r.work || '', r.hours ?? '', r.worker || '', r.requester || '', r.isPM ? 'Y' : '', d(r.prodEnd), d(r.repairEnd), dtMin(r.prodEnd, r.repairEnd) ?? '']; });
@@ -2526,7 +2528,7 @@ const Sync = {
     try { this.user = JSON.parse(localStorage.getItem('mirae.user') || 'null'); } catch {}
     try {
       // classic script (not an ES module) so it also loads when index.html is opened directly from a folder (file://)
-      if (!window.FBSDK) await loadScript('vendor/firebase.js');
+      if (!window.FBSDK) await loadScript(vsrc('vendor/firebase.js'));
       const F = this.F = window.FBSDK;
       this.app = F.initializeApp(CFG.firebase);
       this.auth = F.initializeAuth(this.app, { persistence: [F.indexedDBLocalPersistence, F.browserLocalPersistence] });
@@ -3157,6 +3159,7 @@ const Push = {
   on() { return !!localStorage.getItem(this.key) && 'Notification' in window && Notification.permission === 'granted'; },
   async token() {
     const F = Sync.F;
+    if (typeof F.messagingSupported !== 'function') throw new Error('앱이 새 버전으로 바뀌는 중입니다. 앱을 완전히 닫았다가 다시 열어 주세요.');
     if (!(await F.messagingSupported().catch(() => false))) throw new Error('이 브라우저는 푸시 알림을 지원하지 않습니다');
     const reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
     this.msg = this.msg || F.getMessaging(Sync.app);
@@ -3346,7 +3349,16 @@ window.addEventListener('hashchange', route);
   catch (e) { $('#view').innerHTML = `<div class="card empty"><b>저장소를 열 수 없습니다</b>${esc(e?.message || e)}</div>`; return; }
   renderShell(); notifyRequests(true); route(); Sync.start();
   navigator.storage?.persist?.().catch(() => {});
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    const hadSW = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadSW || S._reloading) return; // first install: nothing old to replace
+      const busy = $('#modal-root').children.length || /^#\/(mold|repair|request)\/(new|[^/]+\/edit)/.test(location.hash) || /^#\/(repair|request)\/new/.test(location.hash);
+      if (busy) { toast('새 버전이 준비되었습니다 · 저장한 뒤 앱을 다시 열어 주세요'); return; }
+      S._reloading = true; location.reload();
+    });
+    navigator.serviceWorker.register('sw.js').then(r => r.update()).catch(() => {});
+  }
 })();
 </script>
 </body>

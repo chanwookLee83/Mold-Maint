@@ -1,9 +1,11 @@
 /* (주)미래 금형관리 시스템 PWA Service Worker */
-const CACHE = 'mold-tracker-v15';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './config.js', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png', './logo.png', './vendor/qrcode.js', './vendor/jsQR.js', './vendor/xlsx.full.min.js', './vendor/firebase.js'];
+const CACHE = 'mold-tracker-v16';
+const V = '16';
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png', './logo.png',
+  ...['config.js', 'vendor/qrcode.js', 'vendor/jsQR.js', 'vendor/xlsx.full.min.js', 'vendor/firebase.js'].map(f => `./${f}?v=${V}`)];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
