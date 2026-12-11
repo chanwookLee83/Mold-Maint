@@ -1,6 +1,6 @@
 /* (주)미래 금형관리 시스템 PWA Service Worker */
-const CACHE = 'mold-tracker-v16';
-const V = '16';
+const CACHE = 'mold-tracker-v17';
+const V = '17';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png', './logo.png',
   ...['config.js', 'vendor/qrcode.js', 'vendor/jsQR.js', 'vendor/xlsx.full.min.js', 'vendor/firebase.js'].map(f => `./${f}?v=${V}`)];
 
