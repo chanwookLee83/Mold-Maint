@@ -121,6 +121,21 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stro
 .mv-now small{font-size:12px;color:var(--muted)}
 .mv-eq .i{color:var(--ok)}
 .mv-act{display:flex;gap:6px;flex-wrap:wrap}
+.acards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.acard{display:block;padding:16px 18px;border-left:4px solid var(--line2);transition:transform .12s,box-shadow .12s;color:var(--muted)}
+.acard:hover{transform:translateY(-1px);box-shadow:var(--sh2)}
+.ac-k{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:650}
+.ac-k .i{width:16px;height:16px}
+.ac-v{font-size:30px;font-weight:750;letter-spacing:-.02em;margin-top:4px;color:var(--faint)}
+.ac-v small{font-size:13px;font-weight:500;margin-left:3px}
+.ac-s{font-size:12px;margin-top:2px}
+.acard.on .ac-v{color:var(--text)}
+.ac-pm.on{border-left-color:#d98a00;background:linear-gradient(90deg,#fdf4e4,#fff 70%)} .ac-pm.on .ac-k{color:var(--warn)}
+.ac-rq.on{border-left-color:var(--accent);background:linear-gradient(90deg,#eaf1fa,#fff 70%)} .ac-rq.on .ac-k{color:var(--accent)}
+.ac-urg.on{border-left-color:#e5534b;background:linear-gradient(90deg,#fdeceb,#fff 70%)} .ac-urg.on .ac-k{color:var(--danger)}
+.ac-urg.on.stop{background:var(--danger);border-left-color:#8f1b12;color:#fde3e0} .ac-urg.on.stop .ac-k,.ac-urg.on.stop .ac-v{color:#fff}
+.ac-urg.on.stop .ac-k .i{animation:pulse 1s ease-in-out infinite}
+@media (max-width:820px){ .acards{gap:8px;margin-bottom:10px} .acard{padding:11px 10px} .ac-k{font-size:12px;gap:4px} .ac-k .i{width:14px;height:14px} .ac-v{font-size:24px} .ac-s{font-size:10.5px;line-height:1.3} }
 .cp-h{cursor:pointer;user-select:none}
 .cp-h:hover{background:var(--sunken)}
 .cp-chev{display:grid;place-items:center;width:22px;height:22px;margin-left:-4px;color:var(--faint);transition:transform .18s}
@@ -608,11 +623,11 @@ select.ctl{padding-right:28px;appearance:none;background:#fff url("data:image/sv
 <div id="toast"></div>
 <div id="print-root"></div>
 
-<script src="config.js?v=19"></script>
-<script src="vendor/qrcode.js?v=19"></script>
+<script src="config.js?v=20"></script>
+<script src="vendor/qrcode.js?v=20"></script>
 <script>
 'use strict';
-const APPV = '19'; // keep in step with CACHE in sw.js
+const APPV = '20'; // keep in step with CACHE in sw.js
 const vsrc = f => `${f}?v=${APPV}`;
 /* ---------- helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -992,7 +1007,16 @@ async function viewDash(v) {
   const mountMap = new Map(); M.forEach(m => { if (m.location?.kind === 'equip') { const a = mountMap.get(m.location.refId) || []; a.push(m); mountMap.set(m.location.refId, a); } });
   const alertList = (arr, key, label) => arr.length ? `<ul class="alist">${arr.slice(0, 8).map(({ m, s }) => `<li><a class="w" href="#/mold/${m.id}"><div class="t"><span class="mono">${esc(m.moldNo)}</span><span>${esc(m.name)}</span></div>${bar(s[key])}</a><div class="pct tnum" style="color:${s[key] >= 1 ? 'var(--danger)' : 'var(--warn)'}">${pct(s[key])}</div></li>`).join('')}</ul>` : `<div class="empty" style="padding:26px">${label}</div>`;
 
+  const act = S.requests.filter(reqActive), nOpen = act.filter(r => r.status === 'open').length, nAcc = act.length - nOpen;
+  const urg = act.filter(r => r.urgency !== 'normal'), nStop = urg.filter(r => r.urgency === 'stop').length, urgMolds = new Set(urg.map(r => r.moldId)).size;
+  const pmOver = pmDue.filter(x => x.s.pm >= 1).length;
+  const acard = (k, cls, on, icon, title, val, unit, sub) => `<a class="card acard ${cls} ${on ? 'on' : ''}" href="javascript:void 0" data-ac="${k}"><div class="ac-k">${ic(icon)}<span>${title}</span></div><div class="ac-v tnum">${nf(val)}<small>${unit}</small></div><div class="ac-s">${sub}</div></a>`;
   v.innerHTML = `
+  <div class="acards">
+    ${acard('pm', 'ac-pm', pmDue.length, 'wrench', 'PM 대기', pmDue.length, '개', pmDue.length ? `초과 ${pmOver} · 임박 ${pmDue.length - pmOver}` : 'PM 주기 85% 이상 금형')}
+    ${acard('rq', 'ac-rq', act.length, 'bell', '수리 대기', act.length, '건', act.length ? `미접수 ${nOpen} · 정비중 ${nAcc}` : '처리 중인 정비 요청')}
+    ${acard('urg', `ac-urg ${nStop ? 'stop' : ''}`, urg.length, 'bell', '긴급 금형', urgMolds, '개', urg.length ? (nStop ? `생산 중단 ${nStop}건` : `긴급 ${urg.length}건`) : '긴급 · 생산 중단 요청')}
+  </div>
   <div class="kpis">
     ${kpi('등록 금형', M.length, '')}
     ${kpi('가동중', cnt('run'), 'var(--ok)')}
@@ -1035,6 +1059,7 @@ function filtered() {
     if (q.type && m.type !== q.type) return false;
     if (q.customer && m.customer !== q.customer) return false;
     if (q.loc && (m.location?.kind || 'none') !== q.loc) return false;
+    if (q.due === 'pm') { const r = shotInfo(m).pm; if (r == null || r < 0.85) return false; }
     if (t && ![m.moldNo, m.name, m.partNo, m.uniqueNo, m.custToolNo, m.carModel, m.customer, m.resin, m.assetNo, locText(m.location)].some(x => norm(x).includes(t))) return false;
     return true;
   });
@@ -1062,6 +1087,7 @@ function viewList(v) {
       <select class="ctl" data-q="loc">${opt([{ k: 'equip', l: '설비 장착' }, { k: 'issued', l: '불출 (현장 대기)' }, { k: 'store', l: '보관' }, { k: 'out', l: '외부' }, { k: 'none', l: '위치 미지정' }], q.loc, '위치 전체')}</select>
       <select class="ctl" data-q="sort">${[['no', '금형번호순'], ['upd', '최근 수정순'], ['shot', '누적 타수순'], ['pm', 'PM 도래순']].map(([k, l]) => `<option value="${k}" ${k === q.sort ? 'selected' : ''}>${l}</option>`).join('')}</select>
     </div>
+    ${q.due === 'pm' ? `<div class="bulk"><b>${ic('wrench')} PM 대기 금형만</b><span class="muted">PM 주기의 85% 이상 생산</span><div class="act"><button class="btn ghost sm" data-act="due-off">${ic('x')}조건 해제</button></div></div>` : ''}
     <div id="bulk"></div>
     <div id="lbody"></div>
   </div>`;
@@ -3094,7 +3120,7 @@ async function viewRequestForm(v, params) {
 function viewRequests(v) {
   setNav('#/requests', '정비 요청');
   const tab = S.reqTab || 'active';
-  const list = S.requests.filter(r => tab === 'active' ? reqActive(r) : tab === 'done' ? !reqActive(r) : true)
+  const list = S.requests.filter(r => (tab === 'active' ? reqActive(r) : tab === 'done' ? !reqActive(r) : true) && (!S.reqUrg || r.urgency !== 'normal'))
     .sort((a, b) => tab === 'active' ? (URG.findIndex(u => u.k === b.urgency) - URG.findIndex(u => u.k === a.urgency)) || (a.at - b.at) : b.at - a.at);
   const nAct = S.requests.filter(reqActive).length;
   v.innerHTML = `
@@ -3102,6 +3128,7 @@ function viewRequests(v) {
     <div class="act"><a class="btn pri" href="#/request/new">${ic('bell')}정비 요청하기</a></div></div>
   ${Sync.on && !Push.on() && !Push.why() ? `<div class="lbl-note">${ic('bell')}<span><b>푸시 알림</b>을 켜면 앱을 닫아 두어도 ${canMaint() ? '새 정비 요청' : '내 요청의 접수 · 완료'}를 바로 알려 드립니다.</span><button class="btn sm pri" data-act="push-on">알림 켜기</button></div>` : ''}
   <div class="tabs">${[['active', `처리 대기 (${nAct})`], ['done', '완료 · 반려'], ['all', '전체']].map(([k, l]) => `<a data-rtab="${k}" class="${tab === k ? 'on' : ''}">${l}</a>`).join('')}</div>
+  ${S.reqUrg ? `<div class="lbl-note rqnote urgc-stop">${ic('bell')}<span><b>긴급 · 생산 중단</b> 요청만 보는 중</span><button class="btn sm" data-act="urg-off">${ic('x')}전체 보기</button></div>` : ''}
   <div class="rqlist">${list.slice(0, 200).map(reqCardHtml).join('') || `<div class="card empty">${tab === 'active' ? '<b>처리 대기 중인 요청이 없습니다</b>생산 중 금형에 문제가 생기면 금형 QR을 스캔해 [정비 요청]을 누르세요.' : '요청 기록이 없습니다.'}</div>`}</div>`;
   $$('[data-rtab]', v).forEach(a => a.onclick = () => { S.reqTab = a.dataset.rtab; viewRequests(v); });
   bindReqActions(v);
@@ -3478,6 +3505,12 @@ document.addEventListener('keydown', e => { const t = e.target.closest?.('[data-
 document.addEventListener('click', async e => {
   if (e.target.closest('[data-scan]')) { e.preventDefault(); return Scanner.open(); }
   const cpt = e.target.closest('[data-cp-toggle]'); if (cpt && !e.target.closest('a,button')) return cpToggle(cpt.closest('[data-cp]'));
+  const ac = e.target.closest('[data-ac]');
+  if (ac) {
+    e.preventDefault();
+    if (ac.dataset.ac === 'pm') { Object.assign(S.q, { due: 'pm', sort: 'pm', status: '' }); return go('#/molds'); }
+    S.reqTab = 'active'; S.reqUrg = ac.dataset.ac === 'urg'; return go('#/requests');
+  }
   const ql = e.target.closest('[data-reqlink]'); if (ql) return go('#/request/' + ql.dataset.reqlink);
   const rl = e.target.closest('.rmini [data-rid]'); if (rl) return go(`#/repair/${rl.dataset.rid}${location.hash.startsWith('#/mold/') ? '?from=mold' : ''}`);
   if (e.target.closest('[data-install-btn]')) { e.preventDefault(); return Install.start(); }
@@ -3516,6 +3549,8 @@ document.addEventListener('click', async e => {
     case 'rp-unmold': S.rq.mold = ''; return go('#/repairs');
     case 'rc-del': { const c = a.dataset.cat; if (!await confirmDlg(`코드 ${S.rcodes[c][+a.dataset.i][0]} ${S.rcodes[c][+a.dataset.i][1]} 을(를) 삭제할까요?\n이미 등록된 기록에는 코드 번호만 남습니다.`, '삭제', true)) return; S.rcodes[c].splice(+a.dataset.i, 1); await saveRcodes(); return route(); }
     case 'logout': return Sync.logout();
+    case 'due-off': S.q.due = ''; return route();
+    case 'urg-off': S.reqUrg = false; return route();
     case 'push-on': return Push.toggle(true);
     case 'my-pw': return myPwDlg();
     case 'sync-now': Sync.listen(); await Sync.run(); return route();
