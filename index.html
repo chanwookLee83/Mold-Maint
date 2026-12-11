@@ -402,6 +402,15 @@ select.ctl{padding-right:28px;appearance:none;background:#fff url("data:image/sv
 .sug button b{font-size:14px}
 .sug button span{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .sug button:hover,.sug button.on{background:var(--accent-l)}
+.sug button b em{font-style:normal;font-family:var(--sans,inherit);font-size:10.5px;font-weight:600;color:var(--accent);background:var(--accent-l);border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:1px}
+.sug button span.s2{font-size:11.5px;color:var(--faint)}
+.sug.wide{min-width:420px;max-height:420px}
+.gsearch .sug.wide{left:auto;right:0}
+.gsearch .sugwrap{position:static} .gsearch{display:block}
+.dsearch{display:none;position:relative;margin-bottom:12px}
+.dsearch>svg,.dsearch .sugwrap>svg{position:absolute;left:12px;top:13px;color:var(--faint);z-index:1;pointer-events:none}
+.dsearch input{width:100%;height:44px;border:1px solid var(--line2);border-radius:10px;padding:0 12px 0 38px;background:#fff;font-size:15px;outline:none;-webkit-appearance:none}
+.dsearch input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-l)}
 /* requests */
 .nav a,.tabbar a{position:relative}
 .nbadge{margin-left:auto;min-width:19px;height:19px;padding:0 6px;border-radius:10px;background:#6b7886;color:#fff;font-size:11px;font-style:normal;font-weight:700;display:inline-grid;place-items:center}
@@ -539,6 +548,7 @@ select.ctl{padding-right:28px;appearance:none;background:#fff url("data:image/sv
   .top-logo{display:block;box-sizing:content-box;padding-right:10px;border-right:1px solid var(--line)}
   .top h1{font-size:15.5px}
   .gsearch,#scanBtn{display:none}
+  .dsearch{display:block} .sug.wide{min-width:0}
   #view{padding:16px 14px 96px}
   .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
   .tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--faint);padding:4px 0}
@@ -623,11 +633,11 @@ select.ctl{padding-right:28px;appearance:none;background:#fff url("data:image/sv
 <div id="toast"></div>
 <div id="print-root"></div>
 
-<script src="config.js?v=20"></script>
-<script src="vendor/qrcode.js?v=20"></script>
+<script src="config.js?v=21"></script>
+<script src="vendor/qrcode.js?v=21"></script>
 <script>
 'use strict';
-const APPV = '20'; // keep in step with CACHE in sw.js
+const APPV = '21'; // keep in step with CACHE in sw.js
 const vsrc = f => `${f}?v=${APPV}`;
 /* ---------- helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -1012,6 +1022,7 @@ async function viewDash(v) {
   const pmOver = pmDue.filter(x => x.s.pm >= 1).length;
   const acard = (k, cls, on, icon, title, val, unit, sub) => `<a class="card acard ${cls} ${on ? 'on' : ''}" href="javascript:void 0" data-ac="${k}"><div class="ac-k">${ic(icon)}<span>${title}</span></div><div class="ac-v tnum">${nf(val)}<small>${unit}</small></div><div class="ac-s">${sub}</div></a>`;
   v.innerHTML = `
+  <form class="dsearch" id="dsearch" autocomplete="off"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="dq" type="search" enterkeyhint="search" placeholder="금형번호 · 품번 · 금형명 · 설비 찾기"></form>
   <div class="acards">
     ${acard('pm', 'ac-pm', pmDue.length, 'wrench', 'PM 대기', pmDue.length, '개', pmDue.length ? `초과 ${pmOver} · 임박 ${pmDue.length - pmOver}` : 'PM 주기 85% 이상 금형')}
     ${acard('rq', 'ac-rq', act.length, 'bell', '수리 대기', act.length, '건', act.length ? `미접수 ${nOpen} · 정비중 ${nAcc}` : '처리 중인 정비 요청')}
@@ -1047,6 +1058,7 @@ async function viewDash(v) {
     </div>
   </div>
   ${!S.molds.length ? `<div class="card empty" style="margin-top:18px"><b>등록된 금형이 없습니다</b><p style="margin:6px 0 14px">금형 기본정보를 등록하고 QR 라벨을 출력해 부착하세요.</p><a class="btn pri" href="#/mold/new">${ic('plus')}금형 등록</a></div>` : ''}`;
+  bindFinder($('#dsearch'), $('#dq'));
 }
 const EVL = { create: '신규 등록', update: '정보 수정', move: '위치 이동', status: '상태 변경', photo: '사진', label: 'QR 라벨 발행', repair: '수리 · 정비', request: '정비 요청', issue: '불출', mount: '장착', unmount: '탈착', return: '입고' };
 const evLabel = t => EVL[t] || t;
@@ -2103,18 +2115,18 @@ function renderRepairs(limit = 100) {
 }
 
 /* ----- inline suggestions under an input (the browser's own datalist popup covers the field on phones) ----- */
-function attachSuggest(input, source, onPick) {
+function attachSuggest(input, source, onPick, cls = '') {
   input.removeAttribute('list'); input.setAttribute('autocomplete', 'off');
   const wrap = document.createElement('div'); wrap.className = 'sugwrap';
   input.parentNode.insertBefore(wrap, input); wrap.appendChild(input);
-  const box = document.createElement('div'); box.className = 'sug'; box.hidden = true; wrap.appendChild(box);
+  const box = document.createElement('div'); box.className = 'sug ' + cls; box.hidden = true; wrap.appendChild(box);
   let items = [], idx = -1;
   const draw = () => {
     const q = norm(input.value).replace(/\s+/g, '');
     items = q ? source(q).slice(0, 8) : [];
     if (items.length === 1 && norm(items[0].v).replace(/\s+/g, '') === q) items = [];
     idx = -1; box.hidden = !items.length;
-    box.innerHTML = items.map((x, i) => `<button type="button" data-i="${i}"><b class="mono">${esc(x.v)}</b>${x.sub ? `<span>${esc(x.sub)}</span>` : ''}</button>`).join('');
+    box.innerHTML = items.map((x, i) => `<button type="button" data-i="${i}"><b class="mono">${esc(x.v)}${x.tag ? `<em>${esc(x.tag)}</em>` : ''}</b>${x.sub ? `<span>${esc(x.sub)}</span>` : ''}${x.sub2 ? `<span class="s2">${esc(x.sub2)}</span>` : ''}</button>`).join('');
   };
   const pick = i => { const x = items[i]; if (!x) return; input.value = x.v; box.hidden = true; input.dispatchEvent(new Event('input', { bubbles: true })); input.dispatchEvent(new Event('change', { bubbles: true })); onPick?.(x); };
   input.addEventListener('input', e => { if (e.isTrusted) draw(); });
@@ -2135,6 +2147,46 @@ const moldSuggest = q => {
   for (const m of S.molds) { const n = k(m.moldNo), c = k(m.custToolNo); if (n.startsWith(q) || c.startsWith(q)) a.push(m); else if (n.includes(q) || c.includes(q)) b.push(m); }
   return [...a.sort(sortNo), ...b.sort(sortNo)].slice(0, 8).map(m => ({ v: m.moldNo, sub: [m.name, m.custToolNo].filter(Boolean).join(' · ') }));
 };
+/* global finder: best match first (exact no > no starts > part no > contains > name) */
+const globalSuggest = q => {
+  const k = x => norm(x).replace(/\s+/g, ''), out = [];
+  for (const m of S.molds) {
+    const n = k(m.moldNo), c = k(m.custToolNo), u = k(m.uniqueNo), nm = k(m.name), ps = String(m.partNo || '').split(/\s*[,/]\s*|\s{2,}/).map(k).filter(Boolean);
+    let sc = 0, tag = '';
+    if (n === q) sc = 100;
+    else if (n.startsWith(q)) sc = 85;
+    else if (c && c.startsWith(q)) { sc = 80; tag = '고객 TOOL NO'; }
+    else if (ps.some(x => x.startsWith(q))) { sc = 70; tag = '품번'; }
+    else if (u && u === q) { sc = 65; tag = '관리번호'; }
+    else if (n.includes(q)) sc = 50;
+    else if (c && c.includes(q)) { sc = 48; tag = '고객 TOOL NO'; }
+    else if (ps.some(x => x.includes(q))) { sc = 40; tag = '품번'; }
+    else if (u && u.includes(q)) { sc = 30; tag = '관리번호'; }
+    else if (nm.includes(q)) sc = 20;
+    if (!sc) continue;
+    if (m.status === 'scrap') sc -= 5;
+    out.push({ m, sc, tag });
+  }
+  out.sort((a, b) => b.sc - a.sc || sortNo(a.m, b.m));
+  const res = out.slice(0, 8).map(({ m, sc, tag }) => ({ v: m.moldNo, tag: m.status === 'scrap' ? '폐기' : tag, go: '#/mold/' + m.id,
+    sub: [m.name, m.partNo, m.customer].filter(Boolean).join(' · '), sub2: '📍 ' + locText(m.location) }));
+  const eq = S.equip.filter(e => k(e.code).startsWith(q) || (q.length >= 2 && k(e.code + e.name).includes(q))).slice(0, 3)
+    .map(e => { const on = mountedOn(e.id); return { v: e.code, tag: '설비', go: '#/equip/' + e.id, sub: e.name || '', sub2: on.length ? '장착 ' + on.map(m => m.moldNo).join(', ') : '장착된 금형 없음' }; });
+  return out.length && out[0].sc >= 85 ? [...res.slice(0, 8 - eq.length), ...eq] : [...eq, ...res].slice(0, 8);
+};
+/* search box behaviour shared by the top bar (PC) and the dashboard (phone) */
+function bindFinder(form, input) {
+  attachSuggest(input, globalSuggest, x => { input.value = ''; input.blur(); go(x.go); }, 'wide');
+  form.addEventListener('submit', e => {
+    e.preventDefault(); const val = input.value.trim(); if (!val) return;
+    input.value = ''; input.blur();
+    const m = moldByNo(val); if (m) return go('#/mold/' + m.id);
+    const eq = eqByCode(val.replace(/^EQ:/i, '')); if (eq) return go('#/equip/' + eq.id);
+    const hit = globalSuggest(norm(val).replace(/\s+/g, ''));
+    if (hit.length === 1) return go(hit[0].go);
+    S.q.text = val; go('#/molds');
+  });
+}
 const equipSuggest = q => S.equip.filter(e => norm(e.code + e.name).replace(/\s+/g, '').includes(q)).slice(0, 8).map(e => ({ v: e.code, sub: e.name }));
 
 /* ----- form ----- */
@@ -3557,11 +3609,7 @@ document.addEventListener('click', async e => {
   }
 });
 $('#scanBtn').addEventListener('click', () => Scanner.open());
-$('#gsearch').addEventListener('submit', e => {
-  e.preventDefault(); const val = $('#gq').value.trim(); if (!val) return;
-  const m = moldByNo(val); $('#gq').value = '';
-  if (m) go('#/mold/' + m.id); else { S.q.text = val; go('#/molds'); }
-});
+bindFinder($('#gsearch'), $('#gq'));
 window.addEventListener('hashchange', route);
 
 (async () => {
